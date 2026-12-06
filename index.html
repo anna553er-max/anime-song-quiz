@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AniBeat! เกมทายเพลงอนิเมะ 30 วิ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Kanit:wght@500;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-pink"></div>
+    <div class="orb orb-cyan"></div>
+    <div class="orb orb-gold"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar glass-panel">
+      <div class="brand-group">
+        <button id="btn-home" class="brand-btn" type="button" title="กลับหน้าหลัก">
+          <span class="brand-icon">♪</span>
+          <span class="brand-text">
+            <strong>AniBeat!</strong>
+            <small>Anime Song Quiz</small>
+          </span>
+        </button>
+        <span id="api-status-pill" class="status-pill">
+          <span class="status-dot"></span>
+          <span class="status-text">iTunes / Deezer 30s Preview</span>
+        </span>
+      </div>
+
+      <div class="top-controls">
+        <label class="volume-control" title="ปรับระดับเสียงเพลง">
+          <span class="vol-icon">🔊</span>
+          <input id="volume-slider" type="range" min="0" max="100" value="75" />
+          <span id="volume-label" class="mono-num">75%</span>
+        </label>
+        <button id="btn-sfx-toggle" class="icon-btn" type="button" title="เปิด/ปิดเสียงเอฟเฟกต์">
+          🔔 SFX: เปิด
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== SCREEN 1: LOBBY ==================== -->
+    <main id="screen-lobby" class="screen active">
+      <section class="hero-card glass-panel">
+        <div class="hero-badge">🎧 Live 30s Audio Preview • No Login Needed</div>
+        <h1 class="hero-title">ทายเพลงอนิเมะ <span class="accent-pink">30 วินาที</span></h1>
+        <p class="hero-desc">
+          ดึงพรีวิวเพลงอนิเมะของแท้จาก API แบบเรียลไทม์ เล่นสนุกคนเดียว หรือเปิดศึก Buzzer แย่งตอบกับเพื่อนบนเครื่องเดียวกัน และส่งโค้ดท้าดวลวัดคะแนน!
+        </p>
+
+        <div class="stats-strip">
+          <div class="stat-chip">
+            <span class="stat-label">คะแนนสูงสุด (Solo)</span>
+            <strong id="stat-best-score" class="stat-val mono-num">0</strong>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">คอมโบสูงสุด</span>
+            <strong id="stat-best-streak" class="stat-val mono-num">0x</strong>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">ทายถูกสะสม</span>
+            <strong id="stat-total-correct" class="stat-val mono-num">0 เพลง</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="mode-grid">
+        <button id="btn-mode-online" class="mode-card mode-card-featured glass-panel" type="button">
+          <div class="mode-icon mode-icon-green">🌐</div>
+          <div class="mode-info">
+            <span class="mode-pill">เล่นกับเพื่อนออนไลน์ (Real-time)</span>
+            <h2>Online Room (2–8 คน)</h2>
+            <p>สร้างห้องแจกรหัส 6 หลัก ชวนเพื่อนเข้าล็อบบี้มาฟังเพลงและแย่งตอบสดๆ พร้อมกันผ่านเน็ต!</p>
+          </div>
+          <span class="mode-arrow">เข้าห้องออนไลน์ →</span>
+        </button>
+
+        <button id="btn-mode-solo" class="mode-card glass-panel" type="button">
+          <div class="mode-icon mode-icon-cyan">🎯</div>
+          <div class="mode-info">
+            <span class="mode-pill">โหมดเล่นคนเดียว</span>
+            <h2>Solo Challenge</h2>
+            <p>เก็บคอมโบ Fever Mode วัดความแม่นยำ และทำสถิติระดับ S+ ด้วยตัวเอง</p>
+          </div>
+          <span class="mode-arrow">เริ่มเลย →</span>
+        </button>
+
+        <button id="btn-mode-buzzer" class="mode-card glass-panel" type="button">
+          <div class="mode-icon mode-icon-pink">⚡</div>
+          <div class="mode-info">
+            <span class="mode-pill">แข่งกับเพื่อน (เครื่องเดียวกัน)</span>
+            <h2>Buzzer Battle (2–4 คน)</h2>
+            <p>แย่งกดปุ่ม Buzzer (Q / P / Z / M หรือแตะจอ) ใครตอบผิดโดนล็อก ให้เพื่อนแย่งตอบแทนได้!</p>
+          </div>
+          <span class="mode-arrow">เปิดตี้ →</span>
+        </button>
+
+        <button id="btn-mode-challenge" class="mode-card glass-panel" type="button">
+          <div class="mode-icon mode-icon-gold">🏆</div>
+          <div class="mode-info">
+            <span class="mode-pill">แข่งกับเพื่อน (ออนไลน์ด้วยโค้ด)</span>
+            <h2>Challenge Duel</h2>
+            <p>เล่นลิสต์เพลงชุดเดียวกันแล้วสร้างโค้ดท้าดวล ส่งให้เพื่อนไปเล่นแข่งวัดแต้มรายข้อ!</p>
+          </div>
+          <span class="mode-arrow">สร้างคำท้า →</span>
+        </button>
+      </section>
+
+      <section class="join-challenge-card glass-panel">
+        <div class="join-header">
+          <h3>💌 ได้รับโค้ดคำท้าจากเพื่อนเหรอ?</h3>
+          <p>วางโค้ดที่ขึ้นต้นด้วย <code>ASQ1-...</code> เพื่อเล่นลิสต์เพลงชุดเดียวกับเพื่อน</p>
+        </div>
+        <div class="join-form">
+          <input
+            id="input-challenge-code"
+            type="text"
+            placeholder="วางโค้ดคำท้า เช่น ASQ1-eyJ2Ijox..."
+            autocomplete="off"
+          />
+          <button id="btn-join-challenge" class="btn btn-gold" type="button">รับคำท้า!</button>
+        </div>
+        <p id="challenge-error-msg" class="error-text hidden"></p>
+      </section>
+    </main>
+
+    <!-- ==================== SCREEN 2: MATCH SETUP ==================== -->
+    <section id="screen-setup" class="screen">
+      <div class="setup-card glass-panel">
+        <div class="setup-header">
+          <span id="setup-mode-badge" class="mode-pill">Solo Mode</span>
+          <h2 id="setup-title">ตั้งค่าแมตช์</h2>
+          <p id="setup-subtitle">เลือกหมวดเพลง จำนวนข้อ และสไตล์การตอบที่ต้องการ</p>
+        </div>
+
+        <!-- Incoming Challenge Preview Banner -->
+        <div id="incoming-challenge-card" class="incoming-banner hidden">
+          <div class="incoming-badge">⚔️ คำท้าดวลจากเพื่อน</div>
+          <div class="incoming-details">
+            <div>
+              <strong id="incoming-challenger-name">เพื่อน</strong> ท้าดวลคุณ!
+            </div>
+            <div class="incoming-stats">
+              เป้าหมาย: <strong id="incoming-challenger-score" class="mono-num">0</strong> แต้ม
+              (<span id="incoming-challenger-meta">10 ข้อ</span>)
+            </div>
+          </div>
+        </div>
+
+        <!-- Player Name (Challenge Mode) -->
+        <div id="setup-player-name-wrap" class="setup-section hidden">
+          <label class="setup-label" for="input-player-name">ชื่อของคุณที่จะโชว์บนการ์ดท้าดวล</label>
+          <input id="input-player-name" class="text-input" type="text" maxlength="20" placeholder="เช่น โอตาคุสายฟ้า" value="ผู้ท้าชิง" />
+        </div>
+
+        <!-- Buzzer Players Config -->
+        <div id="setup-buzzer-wrap" class="setup-section hidden">
+          <div class="setup-row-header">
+            <span class="setup-label">จำนวนผู้เล่น (Buzzer Mode)</span>
+            <div id="setup-player-count-group" class="pill-group">
+              <button class="pill-btn active" type="button" data-value="2">2 คน</button>
+              <button class="pill-btn" type="button" data-value="3">3 คน</button>
+              <button class="pill-btn" type="button" data-value="4">4 คน</button>
+            </div>
+          </div>
+          <div id="buzzer-players-inputs" class="buzzer-inputs-grid"></div>
+        </div>
+
+        <!-- Category -->
+        <div class="setup-section">
+          <span class="setup-label">หมวดหมู่เพลงอนิเมะ</span>
+          <div id="setup-category-group" class="pill-grid">
+            <button class="pill-btn active" type="button" data-value="all">ทุกหมวด (500 เพลง)</button>
+            <button class="pill-btn" type="button" data-value="modern">ยุคใหม่ 2019+</button>
+            <button class="pill-btn" type="button" data-value="shonen">ตำนาน Shonen</button>
+            <button class="pill-btn" type="button" data-value="classic">คลาสสิก &amp; มูฟวี่</button>
+          </div>
+        </div>
+
+        <!-- Rounds & Time -->
+        <div class="setup-two-col">
+          <div class="setup-section">
+            <span class="setup-label">จำนวนข้อ</span>
+            <div id="setup-rounds-group" class="pill-group">
+              <button class="pill-btn" type="button" data-value="5">5 ข้อ</button>
+              <button class="pill-btn active" type="button" data-value="10">10 ข้อ</button>
+              <button class="pill-btn" type="button" data-value="15">15 ข้อ</button>
+              <button class="pill-btn" type="button" data-value="20">20 ข้อ</button>
+              <button class="pill-btn" type="button" data-value="30">30 ข้อ</button>
+            </div>
+          </div>
+
+          <div class="setup-section">
+            <span class="setup-label">เวลาต่อข้อ</span>
+            <div id="setup-time-group" class="pill-group">
+              <button class="pill-btn" type="button" data-value="15">15 วิ</button>
+              <button class="pill-btn active" type="button" data-value="20">20 วิ</button>
+              <button class="pill-btn" type="button" data-value="30">30 วิ</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Answer Style -->
+        <div class="setup-section">
+          <span class="setup-label">รูปแบบการตอบ</span>
+          <div id="setup-answer-group" class="pill-group">
+            <button class="pill-btn active" type="button" data-value="choice">เลือก 4 ตัวเลือก (กด 1–4 ได้)</button>
+            <button class="pill-btn" type="button" data-value="typing">พิมพ์ชื่อเรื่อง / เพลง (AMQ Style)</button>
+          </div>
+        </div>
+
+        <div class="setup-actions">
+          <button id="btn-setup-back" class="btn btn-ghost" type="button">← ย้อนกลับ</button>
+          <button id="btn-start-game" class="btn btn-primary btn-lg" type="button">เริ่มเกมเลย! ♪</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2B: ONLINE ROOM ==================== -->
+    <section id="screen-online" class="screen">
+      <!-- Entry Panel: Create or Join -->
+      <div id="online-entry-panel" class="setup-card glass-panel">
+        <div class="setup-header">
+          <span class="mode-pill">Real-time Online Multiplayer</span>
+          <h2>🌐 ห้องออนไลน์ (2–8 คน)</h2>
+          <p>เล่นข้ามเครื่องได้ทันทีไม่ต้องมีเซิร์ฟเวอร์ แค่สร้างห้องแล้วส่งรหัส 6 หลักให้เพื่อน</p>
+        </div>
+
+        <div class="setup-section">
+          <label class="setup-label" for="input-online-name">ชื่อเล่นของคุณในห้อง</label>
+          <input id="input-online-name" class="text-input" type="text" maxlength="20" placeholder="เช่น โอตาคุสายฟ้า" value="ผู้เล่น" />
+        </div>
+
+        <div class="online-entry-grid">
+          <div class="online-entry-box">
+            <h3>👑 สร้างห้องใหม่</h3>
+            <p>เป็นหัวหน้าห้อง ตั้งค่าเพลง/จำนวนข้อ และกดเริ่มเกมให้ทุกคนพร้อมกัน</p>
+            <button id="btn-online-create" class="btn btn-primary" type="button">สร้างห้องออนไลน์</button>
+          </div>
+
+          <div class="online-entry-box">
+            <h3>🎟️ เข้าห้องเพื่อน</h3>
+            <p>ใส่รหัสห้อง 6 หลักที่เพื่อนส่งมา (เช่น E7K3M9)</p>
+            <div class="online-join-row">
+              <input
+                id="input-online-room-code"
+                class="text-input mono-num"
+                type="text"
+                maxlength="6"
+                placeholder="รหัส 6 หลัก"
+                autocomplete="off"
+              />
+              <button id="btn-online-join" class="btn btn-gold" type="button">เข้าห้อง!</button>
+            </div>
+          </div>
+        </div>
+
+        <p id="online-connect-status" class="online-status-text hidden"></p>
+
+        <div class="setup-actions">
+          <button id="btn-online-back" class="btn btn-ghost" type="button">← กลับหน้าหลัก</button>
+        </div>
+      </div>
+
+      <!-- Active Room Panel -->
+      <div id="online-room-panel" class="setup-card glass-panel hidden">
+        <div class="online-room-header">
+          <div class="room-code-wrap">
+            <span class="setup-label">รหัสห้องออนไลน์</span>
+            <div class="room-code-row">
+              <strong id="online-room-code-display" class="room-code-hero mono-num">E00000</strong>
+              <span id="online-broker-badge" class="source-badge">EMQX WSS</span>
+            </div>
+          </div>
+          <div class="room-share-actions">
+            <button id="btn-online-copy-code" class="btn btn-sm btn-gold" type="button">📋 คัดลอกรหัส</button>
+            <button id="btn-online-copy-link" class="btn btn-sm btn-primary" type="button">🔗 คัดลอกลิงก์ห้อง</button>
+          </div>
+        </div>
+
+        <div class="online-room-body">
+          <!-- Left: Players & Settings -->
+          <div class="online-left-col">
+            <div class="setup-section">
+              <div class="setup-row-header">
+                <span class="setup-label">ผู้เล่นในห้อง (<span id="online-player-count" class="mono-num">1/8</span>)</span>
+              </div>
+              <div id="online-players-list" class="online-players-list"></div>
+            </div>
+
+            <div id="online-settings-panel" class="online-settings-panel">
+              <div class="setup-section">
+                <span class="setup-label">หมวดเพลง</span>
+                <div id="online-category-group" class="pill-grid">
+                  <button class="pill-btn active" type="button" data-value="all">ทุกหมวด (500 เพลง)</button>
+                  <button class="pill-btn" type="button" data-value="modern">ยุคใหม่ 2019+</button>
+                  <button class="pill-btn" type="button" data-value="shonen">ตำนาน Shonen</button>
+                  <button class="pill-btn" type="button" data-value="classic">คลาสสิก &amp; มูฟวี่</button>
+                </div>
+              </div>
+
+              <div class="setup-two-col">
+                <div class="setup-section">
+                  <span class="setup-label">จำนวนข้อ</span>
+                  <div id="online-rounds-group" class="pill-group">
+                    <button class="pill-btn" type="button" data-value="5">5 ข้อ</button>
+                    <button class="pill-btn active" type="button" data-value="10">10 ข้อ</button>
+                    <button class="pill-btn" type="button" data-value="15">15 ข้อ</button>
+                    <button class="pill-btn" type="button" data-value="20">20 ข้อ</button>
+                    <button class="pill-btn" type="button" data-value="30">30 ข้อ</button>
+                  </div>
+                </div>
+
+                <div class="setup-section">
+                  <span class="setup-label">เวลาต่อข้อ</span>
+                  <div id="online-time-group" class="pill-group">
+                    <button class="pill-btn" type="button" data-value="15">15 วิ</button>
+                    <button class="pill-btn active" type="button" data-value="20">20 วิ</button>
+                    <button class="pill-btn" type="button" data-value="30">30 วิ</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="setup-section">
+                <span class="setup-label">รูปแบบการตอบ</span>
+                <div id="online-answer-group" class="pill-group">
+                  <button class="pill-btn active" type="button" data-value="choice">เลือก 4 ตัวเลือก</button>
+                  <button class="pill-btn" type="button" data-value="typing">พิมพ์ตอบ (AMQ)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live Room Chat -->
+          <div class="online-chat-panel">
+            <span class="setup-label">💬 แชทในห้อง</span>
+            <div id="online-chat-log" class="online-chat-log"></div>
+            <div id="online-emoji-bar" class="online-emoji-bar">
+              <button class="emoji-btn" type="button" data-emoji="🔥">🔥</button>
+              <button class="emoji-btn" type="button" data-emoji="🎵">🎵</button>
+              <button class="emoji-btn" type="button" data-emoji="😱">😱</button>
+              <button class="emoji-btn" type="button" data-emoji="😂">😂</button>
+              <button class="emoji-btn" type="button" data-emoji="👏">👏</button>
+            </div>
+            <div class="online-chat-form">
+              <input id="input-online-chat" type="text" maxlength="100" placeholder="พิมพ์ทักทายเพื่อน..." autocomplete="off" />
+              <button id="btn-online-chat-send" class="btn btn-sm btn-primary" type="button">ส่ง</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-actions">
+          <button id="btn-online-leave" class="btn btn-ghost" type="button">← ออกจากห้อง</button>
+          <span id="online-wait-host-label" class="online-wait-label hidden">⏳ รอหัวหน้าห้องกดเริ่มเกม...</span>
+          <button id="btn-online-start" class="btn btn-primary btn-lg" type="button">เริ่มเกมออนไลน์! ♪</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: GAME STAGE ==================== -->
+    <section id="screen-game" class="screen">
+      <!-- Top HUD -->
+      <div class="game-hud glass-panel">
+        <div class="hud-left">
+          <span id="hud-round" class="hud-round mono-num">ข้อ 1 / 10</span>
+          <span id="hud-mode-badge" class="mode-pill">Solo</span>
+        </div>
+
+        <div id="hud-solo-stats" class="hud-center">
+          <div class="hud-score-box">
+            <span class="hud-small">คะแนน</span>
+            <strong id="hud-score" class="mono-num">0</strong>
+          </div>
+          <span id="hud-combo-badge" class="combo-badge hidden">0x COMBO</span>
+        </div>
+
+        <div class="hud-right">
+          <div class="timer-pill">
+            <span>⏱</span>
+            <strong id="hud-timer-value" class="mono-num">20s</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timer Progress Bar -->
+      <div class="timer-track">
+        <div id="hud-timer-bar" class="timer-fill"></div>
+      </div>
+
+      <!-- Ghost Challenge Bar (Challenge Play Mode) -->
+      <div id="hud-ghost-bar" class="ghost-bar glass-panel hidden">
+        <span>⚔️ เป้าหมาย (<strong id="ghost-target-name">เพื่อน</strong>):</span>
+        <span>ข้อนี้ได้ <strong id="ghost-target-round-pts" class="mono-num">0</strong> แต้ม</span>
+        <span class="ghost-sep">•</span>
+        <span>คะแนนรวมเพื่อน <strong id="ghost-target-total" class="mono-num">0</strong> แต้ม</span>
+      </div>
+
+      <!-- Buzzer Live Scoreboard (Buzzer Mode) -->
+      <div id="hud-buzzer-scoreboard" class="buzzer-scoreboard hidden"></div>
+
+      <!-- Online Live Scoreboard (Online Mode) -->
+      <div id="hud-online-scoreboard" class="online-scoreboard hidden"></div>
+
+      <!-- Audio Turntable & Visualizer Card -->
+      <div id="player-stage-card" class="turntable-card glass-panel">
+        <div class="turntable-body">
+          <div id="vinyl-disc" class="vinyl-disc">
+            <div class="vinyl-grooves"></div>
+            <div class="vinyl-center">
+              <img id="cover-art" class="cover-art hidden" alt="Album artwork" />
+              <div id="cover-mystery" class="cover-mystery">?</div>
+            </div>
+          </div>
+
+          <div class="visualizer-col">
+            <div class="viz-header">
+              <span id="audio-source-badge" class="source-badge">กำลังเตรียมเพลง...</span>
+              <button id="btn-replay-audio" class="btn btn-sm btn-ghost" type="button" title="เล่นท่อนนี้ซ้ำ (Space)">
+                ↻ ฟังอีกครั้ง (Space)
+              </button>
+            </div>
+
+            <div id="eq-bars" class="eq-bars eq-paused" aria-hidden="true"></div>
+
+            <div class="audio-progress-row">
+              <span id="audio-current-time" class="mono-num">0:00</span>
+              <div class="audio-bar-track">
+                <div id="audio-progress-fill" class="audio-bar-fill"></div>
+              </div>
+              <span id="audio-total-time" class="mono-num">0:30</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="audio-loading-overlay" class="stage-overlay hidden">
+          <div class="spinner"></div>
+          <p id="audio-loading-text">กำลังดึงพรีวิวเพลง 30 วินาทีจาก API...</p>
+          <button id="btn-skip-loading" class="btn btn-sm btn-ghost" type="button">ข้ามไปเพลงถัดไป</button>
+        </div>
+
+        <!-- Autoplay Unblock Overlay -->
+        <div id="autoplay-overlay" class="stage-overlay hidden">
+          <p>เบราว์เซอร์บล็อกการเล่นเสียงอัตโนมัติ กดปุ่มเพื่อเริ่มเล่นเพลง!</p>
+          <button id="btn-autoplay-unlock" class="btn btn-primary" type="button">▶ กดเพื่อเล่นเพลง</button>
+        </div>
+
+        <!-- Audio Error Overlay -->
+        <div id="audio-error-overlay" class="stage-overlay hidden">
+          <p id="audio-error-text">ไม่สามารถโหลดพรีวิวเพลงนี้ได้</p>
+          <div class="overlay-actions">
+            <button id="btn-retry-audio" class="btn btn-ghost" type="button">ลองใหม่อีกครั้ง</button>
+            <button id="btn-swap-song" class="btn btn-primary" type="button">เปลี่ยนเพลงสุ่มให้ใหม่</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buzzer Zone (Buzzer Mode) -->
+      <div id="buzzer-zone" class="buzzer-zone hidden">
+        <div id="buzz-active-banner" class="buzz-active-banner hidden">
+          ⚡ <strong id="buzz-player-name">Player 1</strong> กดทัน! เลือกคำตอบภายใน
+          <strong id="buzz-timer-sec" class="mono-num">7</strong> วินาที!
+        </div>
+        <div id="buzzer-buttons-grid" class="buzzer-buttons-grid"></div>
+      </div>
+
+      <!-- Online Answer Submitted Waiting Banner -->
+      <div id="online-waiting-banner" class="online-waiting-banner glass-panel hidden">
+        ✅ ส่งคำตอบแล้ว! รอเพื่อนคนอื่นตอบ หรือรอหมดเวลา...
+      </div>
+
+      <!-- Answer Area -->
+      <div id="answer-zone" class="answer-zone">
+        <div id="choices-grid" class="choices-grid"></div>
+
+        <div id="typing-area" class="typing-area hidden">
+          <div class="typing-input-wrap">
+            <input
+              id="input-typing-answer"
+              type="text"
+              placeholder="พิมพ์ชื่ออนิเมะ (ไทย/อังกฤษ) หรือชื่อเพลง..."
+              autocomplete="off"
+            />
+            <button id="btn-submit-typing" class="btn btn-primary" type="button">ส่งคำตอบ</button>
+          </div>
+          <div id="autocomplete-list" class="autocomplete-list hidden"></div>
+        </div>
+      </div>
+
+      <!-- Round Reveal Panel -->
+      <div id="reveal-panel" class="reveal-panel glass-panel hidden">
+        <div class="reveal-top">
+          <span id="reveal-verdict" class="reveal-verdict">ถูกต้อง!</span>
+          <span id="reveal-points" class="reveal-points mono-num">+1,250</span>
+        </div>
+        <div class="reveal-body-flex">
+          <img id="reveal-poster" class="reveal-poster hidden" alt="Anime poster" referrerpolicy="no-referrer" />
+          <div class="reveal-song-info">
+            <h3 id="reveal-anime-en">Anime Name</h3>
+            <p id="reveal-anime-th" class="reveal-th">ชื่อภาษาไทย</p>
+            <div class="reveal-track-row">
+              <strong id="reveal-song-title">Song Title</strong>
+              <span id="reveal-song-meta" class="reveal-meta">Artist • OP1 • 2019</span>
+            </div>
+          </div>
+        </div>
+        <div class="reveal-actions">
+          <a id="btn-listen-full" class="btn btn-ghost hidden" href="#" target="_blank" rel="noopener noreferrer">
+            🎵 ฟังเต็มๆ ที่ Store
+          </a>
+          <button id="btn-next-round" class="btn btn-primary" type="button">
+            ข้อถัดไป (Enter) →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: RESULTS & PODIUM ==================== -->
+    <section id="screen-results" class="screen">
+      <div class="results-card glass-panel">
+        <div class="results-header">
+          <span id="results-header-badge" class="mode-pill">สรุปผลการเล่น</span>
+          <h2 id="results-title">จบเกมแล้ว!</h2>
+          <p id="results-subtitle">มาดูผลลัพธ์ของรอบนี้กันเลย</p>
+        </div>
+
+        <!-- Solo Results View -->
+        <div id="results-solo-view" class="results-section hidden">
+          <div class="solo-rank-hero">
+            <div id="result-rank-grade" class="rank-grade">S</div>
+            <div class="rank-score-col">
+              <span class="stat-label">คะแนนรวมทั้งหมด</span>
+              <strong id="result-final-score" class="final-score mono-num">0</strong>
+              <span id="result-new-record" class="new-record-badge hidden">🔥 สถิติใหม่!</span>
+            </div>
+          </div>
+          <div class="stats-strip">
+            <div class="stat-chip">
+              <span class="stat-label">ความแม่นยำ</span>
+              <strong id="result-accuracy" class="stat-val mono-num">0%</strong>
+            </div>
+            <div class="stat-chip">
+              <span class="stat-label">คอมโบสูงสุด</span>
+              <strong id="result-max-combo" class="stat-val mono-num">0x</strong>
+            </div>
+            <div class="stat-chip">
+              <span class="stat-label">ตอบถูก</span>
+              <strong id="result-correct-count" class="stat-val mono-num">0 / 10</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Buzzer Podium View -->
+        <div id="results-buzzer-view" class="results-section hidden">
+          <div id="buzzer-podium-list" class="podium-list"></div>
+        </div>
+
+        <!-- Challenge Share Code View (Creator) -->
+        <div id="results-challenge-share-view" class="challenge-share-box hidden">
+          <h3>📤 ส่งโค้ดนี้ไปท้าเพื่อนเลย!</h3>
+          <p>เพื่อนที่รับโค้ดจะได้เล่นเพลงชุดเดียวกันเป๊ะๆ แล้วเอาคะแนนมาเทียบกันแบบเรียลไทม์</p>
+          <textarea id="challenge-code-output" class="code-textarea" readonly rows="3"></textarea>
+          <div class="share-btn-row">
+            <button id="btn-copy-code" class="btn btn-gold" type="button">📋 คัดลอกโค้ด</button>
+            <button id="btn-copy-link" class="btn btn-primary" type="button">🔗 คัดลอกลิงก์คำท้า</button>
+            <button id="btn-copy-invite" class="btn btn-ghost" type="button">💬 คัดลอกข้อความชวน</button>
+          </div>
+        </div>
+
+        <!-- Challenge VS Comparison View (Acceptor) -->
+        <div id="results-challenge-vs-view" class="challenge-vs-box hidden">
+          <div id="vs-verdict-banner" class="vs-banner">WIN!</div>
+          <div class="vs-scoreboard">
+            <div class="vs-player vs-you">
+              <span class="vs-tag">คุณ</span>
+              <strong id="vs-you-name">คุณ</strong>
+              <span id="vs-you-score" class="vs-pts mono-num">0</span>
+            </div>
+            <div class="vs-center">
+              <span class="vs-badge">VS</span>
+              <small id="vs-diff-label" class="mono-num">+0</small>
+            </div>
+            <div class="vs-player vs-friend">
+              <span class="vs-tag">ผู้ท้าชิง</span>
+              <strong id="vs-friend-name">เพื่อน</strong>
+              <span id="vs-friend-score" class="vs-pts mono-num">0</span>
+            </div>
+          </div>
+          <div id="vs-comparison-rows" class="vs-rows"></div>
+        </div>
+
+        <!-- Round-by-Round History -->
+        <div class="history-wrap">
+          <h3>🎵 สรุปเพลงทั้งหมดในรอบนี้</h3>
+          <div id="results-history-list" class="history-list"></div>
+        </div>
+
+        <div class="results-actions">
+          <button id="btn-play-again" class="btn btn-primary btn-lg" type="button">เล่นใหม่อีกครั้ง ↻</button>
+          <button id="btn-back-lobby" class="btn btn-ghost btn-lg" type="button">กลับหน้าหลัก</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Classic scripts in strict load order so file:// works seamlessly -->
+  <script src="songs.js"></script>
+  <script src="songs-extra.js"></script>
+  <script src="songs-extra-2.js"></script>
+  <script src="sfx.js"></script>
+  <script src="api.js"></script>
+  <script src="online.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
