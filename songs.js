@@ -922,7 +922,7 @@
       if (!parsed || parsed.v !== 1 || !parsed.s) return null;
 
       const category = CATEGORIES[parsed.c] ? parsed.c : 'all';
-      const rounds = [5, 10, 15, 20, 30].includes(Number(parsed.r)) ? Number(parsed.r) : 10;
+      const rounds = [5, 10, 15, 20, 30, 50].includes(Number(parsed.r)) ? Number(parsed.r) : 10;
       const timeLimit = [15, 20, 30].includes(Number(parsed.t)) ? Number(parsed.t) : 20;
       const answerMode = parsed.m === 'typing' ? 'typing' : 'choice';
 
