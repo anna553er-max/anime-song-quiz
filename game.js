@@ -1113,7 +1113,7 @@
       if (token !== state.roundLoadToken) return;
       updateApiStatusPill('API ขัดข้องชั่วคราว', true);
 
-      if (attemptCount < 4) {
+      if (attemptCount < 8) {
         const replacement = pickNextUnusedSong();
         if (replacement) {
           state.roundSong = replacement;
@@ -1121,7 +1121,9 @@
             state.roundChoices = generateChoicesForSong(replacement);
             renderChoices(state.roundChoices, true);
           }
-          showToast('โหลดเพลงไม่สำเร็จ สลับไปเพลงสำรองให้อัตโนมัติ');
+          if (attemptCount >= 2) {
+            showToast('สลับไปเพลงที่ตรงต้นฉบับให้อัตโนมัติ');
+          }
           loadAndPlayRound(attemptCount + 1);
           return;
         }
@@ -2403,7 +2405,7 @@
     let song = pickNextUnusedSong();
     let preview = null;
 
-    for (let attempt = 0; attempt < 5 && song; attempt++) {
+    for (let attempt = 0; attempt < 8 && song; attempt++) {
       try {
         preview = await API.fetchSongPreview(song);
         if (token !== state.roundLoadToken || !state.online.active) return;
