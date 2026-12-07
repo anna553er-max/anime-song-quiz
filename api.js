@@ -326,9 +326,11 @@
   const POSTER_STORAGE_KEY = 'aniquiz_anime_posters_v2';
   const posterCache = new Map();
   const posterInFlight = new Map();
+  const preloadedUrls = new Set();
   let posterQueueTail = Promise.resolve();
   let lastPosterRequestAt = 0;
   let anilistBlockedUntil = 0;
+  let persistTimerId = null;
 
   (function hydratePosterCache() {
     try {
@@ -348,10 +350,31 @@
     }
   })();
 
+  function preloadImage(url) {
+    if (!url || typeof url !== 'string' || typeof global.Image !== 'function') return;
+    if (preloadedUrls.has(url)) return;
+    if (preloadedUrls.size > 800) {
+      preloadedUrls.clear();
+    }
+    preloadedUrls.add(url);
+    try {
+      const img = new global.Image();
+      img.referrerPolicy = 'no-referrer';
+      img.decoding = 'async';
+      img.src = url;
+    } catch (_err) {
+      // ignore preload failures
+    }
+  }
+
   function persistPosterCache() {
+    if (persistTimerId !== null) {
+      global.clearTimeout(persistTimerId);
+      persistTimerId = null;
+    }
     try {
       const entries = Array.from(posterCache.entries());
-      const trimmed = entries.length > 600 ? entries.slice(entries.length - 600) : entries;
+      const trimmed = entries.length > 1500 ? entries.slice(entries.length - 1500) : entries;
       const obj = {};
       for (let i = 0; i < trimmed.length; i++) {
         obj[trimmed[i][0]] = trimmed[i][1];
@@ -362,38 +385,70 @@
     }
   }
 
-  function savePosterToCache(animeEn, posterObj) {
-    const key = normalizeText(animeEn);
-    if (!key || !posterObj || !posterObj.url) return;
-    posterCache.set(key, {
-      url: String(posterObj.url),
-      color: posterObj.color ? String(posterObj.color) : ''
-    });
-    persistPosterCache();
+  function schedulePersistPosterCache() {
+    if (persistTimerId !== null) return;
+    persistTimerId = global.setTimeout(persistPosterCache, 600);
   }
 
-  function getCachedAnimePoster(animeEn) {
-    const key = normalizeText(animeEn);
-    return key ? posterCache.get(key) || null : null;
+  if (typeof global.addEventListener === 'function') {
+    global.addEventListener('pagehide', persistPosterCache);
   }
 
   function cleanAnimeTitleForSearch(animeEn) {
     return String(animeEn || '')
       .replace(/:\s*[^:]*\bArc\b/gi, '')
-      .replace(/:\s*(?:The Final Season|The Final Chapters|Second Season|To The Top|Hidden Inventory|Entertainment District|Swordsmith Village|Mugen Train|Hashira Training|Shibuya Incident|Battle Tendency|Stardust Crusaders|Diamond Is Unbreakable|Golden Wind|Stone Ocean|Thousand-Year Blood War|War of Underworld|Christmas Showdown|Ultra Romantic|-Ultra Romantic-|-Starting Life in Another World-|-My Ordinary Life-)\b/gi, '')
-      .replace(/\b(?:Season|Part)\s*\d+\b/gi, '')
+      .replace(/:\s*(?:The Final Season|The Final Chapters|The Final|Final Series|Second Season|Third Season|Fourth Season|To The Top|Hidden Inventory|Entertainment District|Swordsmith Village|Mugen Train|Hashira Training|Shibuya Incident|Battle Tendency|Stardust Crusaders|Diamond Is Unbreakable|Golden Wind|Stone Ocean|Thousand-Year Blood War|War of Underworld|Christmas Showdown|Ultra Romantic|-Ultra Romantic-|-Starting Life in Another World-|-My Ordinary Life-)\b/gi, '')
+      .replace(/\b(?:2nd|3rd|4th|5th)\s+Season\b/gi, '')
+      .replace(/\b(?:Season|Part|Cour)\s*\d+\b/gi, '')
       .replace(/\s*\(\d{4}\)/g, '')
       .replace(/\s*[∬]/g, '')
       .replace(/\s+(?:II|III|IV)\s*$/g, '')
+      .replace(/\s+S\d+\s*$/i, '')
       .replace(/[:\-–]+\s*$/, '')
       .replace(/\s+/g, ' ')
       .trim();
   }
 
+  function savePosterToCache(animeEn, posterObj) {
+    const key = normalizeText(animeEn);
+    if (!key || !posterObj || !posterObj.url) return;
+    const entry = {
+      url: String(posterObj.url),
+      color: posterObj.color ? String(posterObj.color) : ''
+    };
+    posterCache.set(key, entry);
+
+    const cleanedKey = normalizeText(cleanAnimeTitleForSearch(animeEn));
+    if (cleanedKey && cleanedKey !== key && !posterCache.has(cleanedKey)) {
+      posterCache.set(cleanedKey, entry);
+    }
+
+    schedulePersistPosterCache();
+  }
+
+  function getCachedAnimePoster(animeEn) {
+    const key = normalizeText(animeEn);
+    if (!key) return null;
+    if (posterCache.has(key)) {
+      return posterCache.get(key);
+    }
+    const cleanedKey = normalizeText(cleanAnimeTitleForSearch(animeEn));
+    if (cleanedKey && cleanedKey !== key && posterCache.has(cleanedKey)) {
+      return posterCache.get(cleanedKey);
+    }
+    return null;
+  }
+
+  function primePosterCache(animeEn, posterObj) {
+    if (!animeEn || !posterObj || !posterObj.url) return;
+    savePosterToCache(animeEn, posterObj);
+    preloadImage(posterObj.url);
+  }
+
   function enqueuePosterRequest(fn) {
     const run = posterQueueTail.then(function () {
       const now = Date.now();
-      const waitMs = Math.max(0, 420 - (now - lastPosterRequestAt));
+      const waitMs = Math.max(0, 240 - (now - lastPosterRequestAt));
       return new Promise(function (resolve) {
         global.setTimeout(resolve, waitMs);
       }).then(function () {
@@ -407,7 +462,7 @@
   }
 
   async function fetchJsonWithTimeout(url, options, timeoutMs) {
-    const limit = timeoutMs || 7000;
+    const limit = timeoutMs || 5000;
     const hasAbort = typeof global.AbortController === 'function';
     const controller = hasAbort ? new global.AbortController() : null;
     const timerId = controller
@@ -444,26 +499,49 @@
     }
   }
 
-  async function queryAniListBatch(names) {
-    const results = new Map();
-    if (!names.length || Date.now() < anilistBlockedUntil) {
-      return results;
+  function raceFirstHit(promises) {
+    if (!Array.isArray(promises) || promises.length === 0) {
+      return Promise.resolve(null);
     }
+    return new Promise(function (resolve) {
+      let pending = promises.length;
+      let done = false;
+      function finishOne(hit) {
+        if (done) return;
+        if (hit && hit.url) {
+          done = true;
+          resolve(hit);
+          return;
+        }
+        pending -= 1;
+        if (pending <= 0) {
+          done = true;
+          resolve(null);
+        }
+      }
+      for (let i = 0; i < promises.length; i++) {
+        Promise.resolve(promises[i]).then(finishOne, function () {
+          finishOne(null);
+        });
+      }
+    });
+  }
 
+  async function queryAniListChunk(queries, queryToNames, results) {
     const varDecls = [];
     const fields = [];
     const variables = {};
 
-    for (let i = 0; i < names.length; i++) {
+    for (let i = 0; i < queries.length; i++) {
       varDecls.push('$q' + i + ': String');
       fields.push(
         'a' +
           i +
-          ': Media(search: $q' +
+          ': Page(page: 1, perPage: 1) { media(search: $q' +
           i +
-          ', type: ANIME) { coverImage { extraLarge large medium color } }'
+          ', type: ANIME, sort: SEARCH_MATCH) { coverImage { large medium extraLarge color } } }'
       );
-      variables['q' + i] = names[i];
+      variables['q' + i] = queries[i];
     }
 
     const query = 'query (' + varDecls.join(', ') + ') { ' + fields.join(' ') + ' }';
@@ -479,26 +557,64 @@
           },
           body: JSON.stringify({ query: query, variables: variables })
         },
-        6500
+        4500
       );
 
       const data = json && json.data;
       if (data && typeof data === 'object') {
-        for (let i = 0; i < names.length; i++) {
-          const media = data['a' + i];
+        for (let i = 0; i < queries.length; i++) {
+          const pageObj = data['a' + i];
+          const mediaList = pageObj && Array.isArray(pageObj.media) ? pageObj.media : [];
+          const media = mediaList[0];
           const cover = media && media.coverImage;
-          const url = cover && (cover.extraLarge || cover.large || cover.medium);
+          const url = cover && (cover.large || cover.medium || cover.extraLarge);
           if (url) {
             const posterObj = { url: url, color: cover.color || '' };
-            savePosterToCache(names[i], posterObj);
-            results.set(names[i], posterObj);
+            const mappedNames = queryToNames.get(queries[i]) || [queries[i]];
+            for (let j = 0; j < mappedNames.length; j++) {
+              savePosterToCache(mappedNames[j], posterObj);
+              results.set(mappedNames[j], posterObj);
+            }
           }
         }
       }
     } catch (_err) {
-      // Back off AniList for 60s on CORS/429/network failures (common under file:// Origin: null)
-      anilistBlockedUntil = Date.now() + 60000;
+      // Back off AniList for 45s on CORS/429/network failures (never triggered on empty Page results)
+      anilistBlockedUntil = Date.now() + 45000;
     }
+  }
+
+  async function queryAniListBatch(names) {
+    const results = new Map();
+    if (!names.length || Date.now() < anilistBlockedUntil) {
+      return results;
+    }
+
+    const queryToNames = new Map();
+    const uniqueQueries = [];
+
+    for (let i = 0; i < names.length; i++) {
+      const origName = names[i];
+      const qStr = cleanAnimeTitleForSearch(origName) || origName;
+      if (!qStr) continue;
+      if (!queryToNames.has(qStr)) {
+        queryToNames.set(qStr, []);
+        uniqueQueries.push(qStr);
+      }
+      queryToNames.get(qStr).push(origName);
+    }
+
+    const CHUNK_SIZE = 12;
+    const chunks = [];
+    for (let i = 0; i < uniqueQueries.length; i += CHUNK_SIZE) {
+      chunks.push(uniqueQueries.slice(i, i + CHUNK_SIZE));
+    }
+
+    await Promise.all(
+      chunks.map(function (chunk) {
+        return queryAniListChunk(chunk, queryToNames, results);
+      })
+    );
 
     return results;
   }
@@ -510,14 +626,14 @@
       '&limit=1&sfw=true';
 
     const json = await enqueuePosterRequest(function () {
-      return fetchJsonWithTimeout(url, { method: 'GET' }, 7000);
+      return fetchJsonWithTimeout(url, { method: 'GET' }, 3800);
     });
 
     const first = json && Array.isArray(json.data) && json.data[0];
     const imgs = first && first.images;
     const imgUrl =
-      (imgs && imgs.webp && (imgs.webp.large_image_url || imgs.webp.image_url || imgs.webp.small_image_url)) ||
-      (imgs && imgs.jpg && (imgs.jpg.large_image_url || imgs.jpg.image_url || imgs.jpg.small_image_url)) ||
+      (imgs && imgs.webp && (imgs.webp.image_url || imgs.webp.large_image_url || imgs.webp.small_image_url)) ||
+      (imgs && imgs.jpg && (imgs.jpg.image_url || imgs.jpg.large_image_url || imgs.jpg.small_image_url)) ||
       '';
 
     return imgUrl ? { url: imgUrl, color: '' } : null;
@@ -529,11 +645,11 @@
       encodeURIComponent(searchTerm) +
       '&page[limit]=1';
 
-    const json = await fetchJsonWithTimeout(url, { method: 'GET' }, 7000);
+    const json = await fetchJsonWithTimeout(url, { method: 'GET' }, 3800);
     const first = json && Array.isArray(json.data) && json.data[0];
     const posterImg = first && first.attributes && first.attributes.posterImage;
     const imgUrl =
-      (posterImg && (posterImg.medium || posterImg.large || posterImg.small || posterImg.tiny)) || '';
+      (posterImg && (posterImg.small || posterImg.medium || posterImg.tiny || posterImg.large)) || '';
 
     return imgUrl ? { url: imgUrl, color: '' } : null;
   }
@@ -542,7 +658,7 @@
     const key = normalizeText(animeEn);
     if (!key) return null;
 
-    const cached = posterCache.get(key);
+    const cached = getCachedAnimePoster(animeEn);
     if (cached) return cached;
 
     if (posterInFlight.has(key)) {
@@ -551,32 +667,19 @@
 
     const promise = (async function () {
       const cleaned = cleanAnimeTitleForSearch(animeEn);
-      const queries = cleaned && cleaned !== animeEn ? [animeEn, cleaned] : [animeEn];
+      const primaryQuery = cleaned || animeEn;
 
-      // Tier 2: Jikan API v4 (simple GET, works on file:// and HTTP)
-      for (let i = 0; i < queries.length; i++) {
-        try {
-          const hit = await queryJikanSingle(queries[i]);
-          if (hit && hit.url) {
-            savePosterToCache(animeEn, hit);
-            return hit;
-          }
-        } catch (_err) {
-          // continue to next query/provider
-        }
+      // Race Kitsu + Jikan in parallel on primary cleaned query
+      let hit = await raceFirstHit([queryKitsuSingle(primaryQuery), queryJikanSingle(primaryQuery)]);
+
+      // Fallback race with raw title only if cleaned query missed and differed
+      if (!hit && animeEn !== primaryQuery) {
+        hit = await raceFirstHit([queryKitsuSingle(animeEn), queryJikanSingle(animeEn)]);
       }
 
-      // Tier 3: Kitsu API (simple GET fallback)
-      for (let i = 0; i < queries.length; i++) {
-        try {
-          const hit = await queryKitsuSingle(queries[i]);
-          if (hit && hit.url) {
-            savePosterToCache(animeEn, hit);
-            return hit;
-          }
-        } catch (_err) {
-          // continue
-        }
+      if (hit && hit.url) {
+        savePosterToCache(animeEn, hit);
+        return hit;
       }
 
       return null;
@@ -616,7 +719,7 @@
       if (!name || !key || seenKeys.has(key)) continue;
       seenKeys.add(key);
 
-      const cached = posterCache.get(key);
+      const cached = getCachedAnimePoster(name);
       if (cached) {
         resultMap.set(name, cached);
         if (typeof onEachResolved === 'function') {
@@ -631,7 +734,7 @@
       return resultMap;
     }
 
-    // Tier 1: Batched AniList GraphQL
+    // Tier 1: Batched AniList GraphQL via Page(page: 1, perPage: 1) (immune to 404 batch-poisoning)
     const aniHits = await queryAniListBatch(uniqueNames);
     const remaining = [];
     for (let i = 0; i < uniqueNames.length; i++) {
@@ -647,19 +750,51 @@
       }
     }
 
-    // Tier 2 & 3: Sequential queued Jikan / Kitsu fallback for remaining items
-    for (let i = 0; i < remaining.length; i++) {
-      const name = remaining[i];
-      const hit = await resolvePosterViaRestFallback(name);
-      if (hit) {
-        resultMap.set(name, hit);
-        if (typeof onEachResolved === 'function') {
-          onEachResolved(name, hit);
-        }
-      }
+    // Tier 2 & 3: Parallel Kitsu/Jikan race for any remaining misses
+    if (remaining.length > 0) {
+      await Promise.all(
+        remaining.map(async function (name) {
+          const hit = await resolvePosterViaRestFallback(name);
+          if (hit) {
+            resultMap.set(name, hit);
+            if (typeof onEachResolved === 'function') {
+              onEachResolved(name, hit);
+            }
+          }
+        })
+      );
     }
 
     return resultMap;
+  }
+
+  function prefetchAnimePosters(animeNames) {
+    if (!Array.isArray(animeNames) || animeNames.length === 0) return;
+
+    const uncached = [];
+    const seenKeys = new Set();
+
+    for (let i = 0; i < animeNames.length; i++) {
+      const name = String(animeNames[i] || '').trim();
+      const key = normalizeText(name);
+      if (!name || !key || seenKeys.has(key)) continue;
+      seenKeys.add(key);
+
+      const cached = getCachedAnimePoster(name);
+      if (cached && cached.url) {
+        preloadImage(cached.url);
+      } else if (uncached.length < 12) {
+        uncached.push(name);
+      }
+    }
+
+    if (uncached.length === 0) return;
+
+    fetchAnimePosters(uncached, function (_name, hit) {
+      if (hit && hit.url) {
+        preloadImage(hit.url);
+      }
+    }).catch(function () {});
   }
 
   AniQuiz.API = {
@@ -671,6 +806,9 @@
     getProviderStatus: getProviderStatus,
     getCachedAnimePoster: getCachedAnimePoster,
     fetchAnimePoster: fetchAnimePoster,
-    fetchAnimePosters: fetchAnimePosters
+    fetchAnimePosters: fetchAnimePosters,
+    preloadImage: preloadImage,
+    primePosterCache: primePosterCache,
+    prefetchAnimePosters: prefetchAnimePosters
   };
 })(window);

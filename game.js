@@ -217,6 +217,7 @@
     playlist: [],
     playlistCursor: 0,
     usedSongIds: new Set(),
+    choicesBySongId: new Map(),
     currentRoundIdx: 0,
     roundSong: null,
     roundChoices: [],
@@ -237,6 +238,7 @@
     roundTimerId: null,
     buzzTimerId: null,
     prefetchTimerId: null,
+    posterPrefetchTimerId: null,
     buzzRemaining: 7,
     buzzedPlayerIdx: -1,
     players: [],
@@ -316,6 +318,10 @@
     if (state.prefetchTimerId !== null) {
       global.clearTimeout(state.prefetchTimerId);
       state.prefetchTimerId = null;
+    }
+    if (state.posterPrefetchTimerId !== null) {
+      global.clearTimeout(state.posterPrefetchTimerId);
+      state.posterPrefetchTimerId = null;
     }
   }
 
@@ -619,6 +625,7 @@
     state.playlist = built.playlist;
     state.playlistCursor = 0;
     state.usedSongIds = new Set();
+    state.choicesBySongId = new Map();
 
     state.currentRoundIdx = 0;
     state.score = 0;
@@ -663,6 +670,16 @@
   }
 
   function generateChoicesForSong(targetSong) {
+    if (!targetSong) return [];
+    if (state.choicesBySongId && state.choicesBySongId.has(targetSong.id)) {
+      return state.choicesBySongId.get(targetSong.id);
+    }
+
+    const choiceRng =
+      typeof AniQuiz.createRng === 'function' && typeof AniQuiz.hashSeed === 'function'
+        ? AniQuiz.createRng(AniQuiz.hashSeed(String(state.seed || 'seed') + '::choices::' + targetSong.id))
+        : state.rng;
+
     const sameCat = AniQuiz.ANIME_SONGS.filter(function (s) {
       return s.id !== targetSong.id && s.animeEn !== targetSong.animeEn && s.category === targetSong.category;
     });
@@ -670,7 +687,7 @@
       return s.id !== targetSong.id && s.animeEn !== targetSong.animeEn && s.category !== targetSong.category;
     });
 
-    const pool = AniQuiz.seededShuffle(sameCat, state.rng).concat(AniQuiz.seededShuffle(otherCat, state.rng));
+    const pool = AniQuiz.seededShuffle(sameCat, choiceRng).concat(AniQuiz.seededShuffle(otherCat, choiceRng));
     const distractors = [];
     const usedAnimes = new Set([targetSong.animeEn]);
 
@@ -681,7 +698,37 @@
       }
     }
 
-    return AniQuiz.seededShuffle([targetSong].concat(distractors), state.rng);
+    const result = AniQuiz.seededShuffle([targetSong].concat(distractors), choiceRng);
+    if (state.choicesBySongId) {
+      state.choicesBySongId.set(targetSong.id, result);
+    }
+    return result;
+  }
+
+  function prefetchUpcomingPosters(lookaheadCount) {
+    if (typeof API.prefetchAnimePosters !== 'function' || !Array.isArray(state.playlist)) return;
+    const count = lookaheadCount || 3;
+    const isChoice = state.settings && state.settings.answerMode === 'choice';
+    const names = [];
+    let collectedSongs = 0;
+
+    for (let i = state.playlistCursor; i < state.playlist.length && collectedSongs < count; i++) {
+      const candidate = state.playlist[i];
+      if (!candidate || (state.usedSongIds && state.usedSongIds.has(candidate.id))) continue;
+      collectedSongs++;
+      if (isChoice) {
+        const ch = generateChoicesForSong(candidate);
+        for (let j = 0; j < ch.length; j++) {
+          if (ch[j] && ch[j].animeEn) names.push(ch[j].animeEn);
+        }
+      } else if (candidate.animeEn) {
+        names.push(candidate.animeEn);
+      }
+    }
+
+    if (names.length > 0) {
+      API.prefetchAnimePosters(names.slice(0, 12));
+    }
   }
 
   function getAnimeMonogram(animeEn) {
@@ -751,7 +798,10 @@
       const imgEl = doc.createElement('img');
       imgEl.className = 'choice-poster-img';
       imgEl.alt = song.animeEn;
-      imgEl.loading = 'lazy';
+      imgEl.decoding = 'async';
+      if ('fetchPriority' in imgEl) {
+        imgEl.fetchPriority = 'high';
+      }
       imgEl.setAttribute('referrerpolicy', 'no-referrer');
 
       posterWrap.appendChild(keySpan);
@@ -1020,6 +1070,11 @@
     renderBuzzerUi();
 
     loadAndPlayRound(0);
+
+    // Warm upcoming rounds' posters right after Round 1 choices & audio begin loading
+    state.posterPrefetchTimerId = global.setTimeout(function () {
+      prefetchUpcomingPosters(3);
+    }, 300);
   }
 
   async function loadAndPlayRound(attemptCount) {
@@ -1096,6 +1151,7 @@
     if (nextCandidate) {
       state.prefetchTimerId = global.setTimeout(function () {
         API.prefetchSong(nextCandidate);
+        prefetchUpcomingPosters(3);
       }, 1500);
     }
   }
@@ -1403,6 +1459,7 @@
 
     function applyRevealPoster(posterObj) {
       if (!posterObj || !posterObj.url) return;
+      dom.revealPoster.decoding = 'async';
       dom.revealPoster.onerror = function () {
         dom.revealPoster.classList.add('hidden');
       };
@@ -2301,6 +2358,7 @@
     state.playlist = built.playlist;
     state.playlistCursor = 0;
     state.usedSongIds = new Set();
+    state.choicesBySongId = new Map();
 
     state.currentRoundIdx = 0;
     state.score = 0;
@@ -2364,6 +2422,25 @@
     }
 
     const choices = state.settings.answerMode === 'choice' ? generateChoicesForSong(song) : [];
+    const postersPayload = {};
+    if (typeof API.getCachedAnimePoster === 'function') {
+      const posterTargets = choices.length > 0 ? choices : [song];
+      for (let i = 0; i < posterTargets.length; i++) {
+        const t = posterTargets[i];
+        if (!t || !t.animeEn || postersPayload[t.animeEn]) continue;
+        const cached = API.getCachedAnimePoster(t.animeEn);
+        if (cached && cached.url) {
+          postersPayload[t.animeEn] = cached;
+        }
+      }
+      if (song && song.animeEn && !postersPayload[song.animeEn]) {
+        const songCached = API.getCachedAnimePoster(song.animeEn);
+        if (songCached && songCached.url) {
+          postersPayload[song.animeEn] = songCached;
+        }
+      }
+    }
+
     const payload = {
       type: 'ROUND_START',
       roundIdx: state.currentRoundIdx,
@@ -2371,6 +2448,7 @@
       choices: choices.map(function (c) {
         return c.id;
       }),
+      posters: postersPayload,
       previewUrl: preview.previewUrl,
       artworkUrl: preview.artworkUrl || '',
       storeUrl: preview.storeUrl || '',
@@ -2421,6 +2499,12 @@
     dom.revealPanel.classList.add('hidden');
     dom.onlineWaitingBanner.classList.add('hidden');
     dom.answerZone.classList.remove('hidden');
+
+    if (payload.posters && typeof payload.posters === 'object' && typeof API.primePosterCache === 'function') {
+      Object.keys(payload.posters).forEach(function (animeName) {
+        API.primePosterCache(animeName, payload.posters[animeName]);
+      });
+    }
 
     const isChoice = state.settings.answerMode === 'choice';
     dom.choicesGrid.classList.toggle('hidden', !isChoice);
@@ -2497,6 +2581,7 @@
       if (nextCandidate) {
         state.prefetchTimerId = global.setTimeout(function () {
           API.prefetchSong(nextCandidate);
+          prefetchUpcomingPosters(3);
         }, 1500);
       }
     }
