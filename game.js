@@ -162,6 +162,8 @@
     revealAnimeTh: el('reveal-anime-th'),
     revealSongTitle: el('reveal-song-title'),
     revealSongMeta: el('reveal-song-meta'),
+    revealOnlineAnswers: el('reveal-online-answers'),
+    revealOnlineAnswersList: el('reveal-online-answers-list'),
     btnListenFull: el('btn-listen-full'),
     btnNextRound: el('btn-next-round'),
 
@@ -1049,6 +1051,8 @@
     dom.audioSourceBadge.textContent = 'กำลังดึงพรีวิว...';
 
     dom.revealPanel.classList.add('hidden');
+    dom.revealOnlineAnswers.classList.add('hidden');
+    dom.revealOnlineAnswersList.innerHTML = '';
     dom.onlineWaitingBanner.classList.add('hidden');
     dom.answerZone.classList.remove('hidden');
 
@@ -1205,8 +1209,14 @@
     if (state.mode === 'online') {
       if (state.phase !== 'guessing' || state.online.hasAnsweredCurrent) return;
       state.online.selectedChoiceId = chosenSong.id;
+      const choiceBtns = dom.choicesGrid.querySelectorAll('.choice-btn');
+      choiceBtns.forEach(function (b) {
+        const isPicked = b === btnEl || b.dataset.songId === chosenSong.id;
+        b.classList.toggle('is-online-selected', isPicked);
+        b.classList.toggle('is-online-unselected', !isPicked);
+      });
       const ok = chosenSong.id === state.roundSong.id;
-      submitOnlineAnswer(ok, chosenSong.animeEn);
+      submitOnlineAnswer(ok, chosenSong.animeEn, chosenSong.id);
       return;
     }
 
@@ -1505,6 +1515,8 @@
     } else {
       dom.btnListenFull.classList.add('hidden');
     }
+
+    renderOnlineRevealAnswers(state.mode === 'online' ? outcome.onlineAnswers : null);
 
     const isLast = state.currentRoundIdx + 1 >= state.settings.rounds;
     if (state.mode === 'online' && !state.online.isHost) {
@@ -2310,6 +2322,8 @@
     dom.revealPoster.classList.add('hidden');
     dom.revealPoster.removeAttribute('src');
     dom.revealPanel.classList.add('hidden');
+    dom.revealOnlineAnswers.classList.add('hidden');
+    dom.revealOnlineAnswersList.innerHTML = '';
     dom.onlineWaitingBanner.classList.add('hidden');
     dom.hudBuzzerScoreboard.classList.add('hidden');
     dom.buzzerZone.classList.add('hidden');
@@ -2499,6 +2513,8 @@
     dom.revealPoster.classList.add('hidden');
     dom.revealPoster.removeAttribute('src');
     dom.revealPanel.classList.add('hidden');
+    dom.revealOnlineAnswers.classList.add('hidden');
+    dom.revealOnlineAnswersList.innerHTML = '';
     dom.onlineWaitingBanner.classList.add('hidden');
     dom.answerZone.classList.remove('hidden');
 
@@ -2589,11 +2605,13 @@
     }
   }
 
-  function submitOnlineAnswer(isCorrect, answerText) {
+  function submitOnlineAnswer(isCorrect, answerText, choiceId) {
     state.online.hasAnsweredCurrent = true;
     setAnswerControlsEnabled(false);
     SFX.playClick();
-    dom.onlineWaitingBanner.textContent = '✅ ส่งคำตอบแล้ว! รอเพื่อนคนอื่นตอบ หรือรอหมดเวลา...';
+    dom.onlineWaitingBanner.textContent = answerText
+      ? '✅ ล็อกคำตอบแล้ว: ' + answerText + ' — รอเพื่อนคนอื่นตอบ หรือรอหมดเวลา...'
+      : '✅ ส่งคำตอบแล้ว! รอเพื่อนคนอื่นตอบ หรือรอหมดเวลา...';
     dom.onlineWaitingBanner.classList.remove('hidden');
 
     const ansPayload = {
@@ -2601,7 +2619,8 @@
       roundIdx: state.currentRoundIdx,
       isCorrect: Boolean(isCorrect),
       remainingSec: state.timeRemaining,
-      answerText: answerText || ''
+      answerText: answerText || '',
+      choiceId: choiceId || ''
     };
 
     if (state.online.isHost) {
@@ -2620,7 +2639,8 @@
     state.online.roundAnswers[playerId] = {
       isCorrect: Boolean(ansPayload.isCorrect),
       remainingSec: Number(ansPayload.remainingSec || 0),
-      answerText: String(ansPayload.answerText || '')
+      answerText: String(ansPayload.answerText || ''),
+      choiceId: String(ansPayload.choiceId || '')
     };
 
     const target = state.online.players.find(function (p) {
@@ -2652,8 +2672,10 @@
     clearAllTimers();
 
     const tLimit = Math.max(1, state.settings.timeLimit);
+    const roundAnswers = [];
     state.online.players.forEach(function (p) {
       const ans = state.online.roundAnswers[p.id];
+      let timeTakenSec = null;
       if (ans && ans.isCorrect) {
         p.streak += 1;
         p.correctCount += 1;
@@ -2662,16 +2684,34 @@
         const delta = Math.round((1000 + speedBonus) * getComboMultiplier(p.streak));
         p.score += delta;
         p.lastDelta = delta;
+        timeTakenSec = Math.round((tLimit - clampedRem) * 10) / 10;
       } else {
         p.streak = 0;
         p.lastDelta = 0;
+        if (ans) {
+          const clampedRem = Math.max(0, Math.min(tLimit, ans.remainingSec));
+          timeTakenSec = Math.round((tLimit - clampedRem) * 10) / 10;
+        }
       }
+
+      roundAnswers.push({
+        id: p.id,
+        name: p.name,
+        color: p.color,
+        answered: Boolean(ans),
+        isCorrect: Boolean(ans && ans.isCorrect),
+        answerText: ans ? String(ans.answerText || '') : '',
+        choiceId: ans ? String(ans.choiceId || '') : '',
+        points: Number(p.lastDelta || 0),
+        timeTakenSec: timeTakenSec
+      });
     });
 
     const revealPayload = {
       type: 'ROUND_REVEAL',
       roundIdx: state.currentRoundIdx,
       songId: state.roundSong.id,
+      roundAnswers: roundAnswers,
       players: state.online.players.map(function (p) {
         return {
           id: p.id,
@@ -2689,6 +2729,164 @@
 
     Online.publish(revealPayload, 1);
     applyOnlineRoundReveal(revealPayload);
+  }
+
+  function renderChoiceVoters(roundAnswers) {
+    if (state.settings.answerMode !== 'choice' || !Array.isArray(roundAnswers) || roundAnswers.length === 0) {
+      return;
+    }
+
+    const btns = dom.choicesGrid.querySelectorAll('.choice-btn');
+    const votersByBtn = new Map();
+    btns.forEach(function (btn) {
+      const oldVoters = btn.querySelector('.choice-voters');
+      if (oldVoters) oldVoters.remove();
+      votersByBtn.set(btn, []);
+    });
+
+    roundAnswers.forEach(function (entry) {
+      if (!entry || !entry.answered) return;
+      let matchedBtn = null;
+      if (entry.choiceId) {
+        matchedBtn = Array.prototype.find.call(btns, function (b) {
+          return b.dataset.songId === entry.choiceId;
+        });
+      }
+      if (!matchedBtn && entry.answerText) {
+        const matchedChoice = state.roundChoices.find(function (c) {
+          return c.animeEn === entry.answerText;
+        });
+        if (matchedChoice) {
+          matchedBtn = Array.prototype.find.call(btns, function (b) {
+            return b.dataset.songId === matchedChoice.id;
+          });
+        }
+      }
+      if (matchedBtn && votersByBtn.has(matchedBtn)) {
+        votersByBtn.get(matchedBtn).push(entry);
+      }
+    });
+
+    votersByBtn.forEach(function (entries, btn) {
+      if (!entries || entries.length === 0) return;
+      const textWrap = btn.querySelector('.choice-text');
+      if (!textWrap) return;
+
+      const wrap = doc.createElement('span');
+      wrap.className = 'choice-voters';
+
+      entries.forEach(function (entry) {
+        const isMe = entry.id === state.online.clientId;
+        const pill = doc.createElement('span');
+        pill.className = 'choice-voter-pill' + (isMe ? ' is-me' : '');
+
+        const dot = doc.createElement('span');
+        dot.className = 'choice-voter-dot';
+        dot.style.background = entry.color || '#38f2ff';
+
+        const nameSpan = doc.createElement('span');
+        nameSpan.textContent = String(entry.name || 'ผู้เล่น') + (isMe ? ' (คุณ)' : '');
+
+        pill.appendChild(dot);
+        pill.appendChild(nameSpan);
+        wrap.appendChild(pill);
+      });
+
+      textWrap.appendChild(wrap);
+    });
+  }
+
+  function renderOnlineRevealAnswers(roundAnswers) {
+    if (state.mode !== 'online' || !Array.isArray(roundAnswers) || roundAnswers.length === 0) {
+      dom.revealOnlineAnswers.classList.add('hidden');
+      dom.revealOnlineAnswersList.innerHTML = '';
+      return;
+    }
+
+    const sorted = roundAnswers.slice().sort(function (a, b) {
+      const rankA = a.answered ? (a.isCorrect ? 0 : 1) : 2;
+      const rankB = b.answered ? (b.isCorrect ? 0 : 1) : 2;
+      if (rankA !== rankB) return rankA - rankB;
+      if (rankA === 0 && (b.points || 0) !== (a.points || 0)) {
+        return (b.points || 0) - (a.points || 0);
+      }
+      const timeA = a.timeTakenSec != null ? Number(a.timeTakenSec) : Infinity;
+      const timeB = b.timeTakenSec != null ? Number(b.timeTakenSec) : Infinity;
+      return timeA - timeB;
+    });
+
+    dom.revealOnlineAnswersList.innerHTML = '';
+
+    sorted.forEach(function (entry) {
+      const isMe = entry.id === state.online.clientId;
+      const statusCls = !entry.answered ? 'is-timeout' : entry.isCorrect ? 'is-correct' : 'is-wrong';
+
+      const row = doc.createElement('div');
+      row.className = 'reveal-answer-row ' + statusCls + (isMe ? ' is-me' : '');
+
+      const playerWrap = doc.createElement('div');
+      playerWrap.className = 'reveal-answer-player';
+
+      const dot = doc.createElement('span');
+      dot.className = 'reveal-answer-dot';
+      dot.style.background = entry.color || '#38f2ff';
+
+      const nameEl = doc.createElement('span');
+      nameEl.className = 'reveal-answer-name';
+      nameEl.textContent = String(entry.name || 'ผู้เล่น');
+
+      playerWrap.appendChild(dot);
+      playerWrap.appendChild(nameEl);
+
+      if (isMe) {
+        const meTag = doc.createElement('span');
+        meTag.className = 'reveal-answer-me';
+        meTag.textContent = 'คุณ';
+        playerWrap.appendChild(meTag);
+      }
+
+      let displayAnswer = 'ไม่ได้ตอบ (หมดเวลา)';
+      if (entry.answered) {
+        if (state.settings.answerMode === 'choice' && entry.choiceId) {
+          const choiceIdx = state.roundChoices.findIndex(function (c) {
+            return c.id === entry.choiceId;
+          });
+          if (choiceIdx >= 0) {
+            const c = state.roundChoices[choiceIdx];
+            displayAnswer = '#' + (choiceIdx + 1) + ' ' + c.animeEn + ' • ' + c.songTitle;
+          } else {
+            displayAnswer = entry.answerText || 'เลือกตัวเลือกแล้ว';
+          }
+        } else {
+          displayAnswer = entry.answerText || '(ส่งคำตอบว่าง)';
+        }
+      }
+
+      const choiceEl = doc.createElement('div');
+      choiceEl.className = 'reveal-answer-choice';
+      choiceEl.textContent = displayAnswer;
+      choiceEl.title = displayAnswer;
+
+      const hasTime = entry.timeTakenSec != null && Number.isFinite(Number(entry.timeTakenSec));
+      const timeLabel = hasTime ? Number(entry.timeTakenSec).toFixed(1) + 's' : '';
+      let badgeText = '⏱ หมดเวลา';
+      if (entry.answered && entry.isCorrect) {
+        badgeText = '✓ +' + Number(entry.points || 0).toLocaleString() + (timeLabel ? ' (' + timeLabel + ')' : '');
+      } else if (entry.answered) {
+        badgeText = '✗ ตอบผิด' + (timeLabel ? ' (' + timeLabel + ')' : '');
+      }
+
+      const badgeEl = doc.createElement('span');
+      badgeEl.className = 'reveal-answer-badge ' + statusCls;
+      badgeEl.textContent = badgeText;
+
+      row.appendChild(playerWrap);
+      row.appendChild(choiceEl);
+      row.appendChild(badgeEl);
+      dom.revealOnlineAnswersList.appendChild(row);
+    });
+
+    dom.revealOnlineAnswers.classList.remove('hidden');
   }
 
   function applyOnlineRoundReveal(payload) {
@@ -2713,14 +2911,18 @@
     state.maxCombo = Math.max(state.maxCombo, me.streak);
     state.correctCount = me.correctCount;
 
+    const choiceBtns = dom.choicesGrid.querySelectorAll('.choice-btn');
+    choiceBtns.forEach(function (b) {
+      b.classList.remove('is-online-selected', 'is-online-unselected');
+    });
+
     const myWon = me.lastDelta > 0;
     if (myWon) {
       SFX.playCorrect(me.streak);
     } else {
       SFX.playWrong();
       if (state.settings.answerMode === 'choice' && state.online.selectedChoiceId) {
-        const btns = dom.choicesGrid.querySelectorAll('.choice-btn');
-        btns.forEach(function (b) {
+        choiceBtns.forEach(function (b) {
           if (b.dataset.songId === state.online.selectedChoiceId) {
             b.classList.add('is-wrong');
           }
@@ -2728,10 +2930,12 @@
       }
     }
     highlightCorrectChoice();
+    renderChoiceVoters(payload.roundAnswers || []);
 
     revealRound({
       correct: myWon,
       points: me.lastDelta,
+      onlineAnswers: Array.isArray(payload.roundAnswers) ? payload.roundAnswers : [],
       verdictText: myWon
         ? me.streak >= 2
           ? 'ถูกต้อง! (' + me.streak + 'x Combo!)'
