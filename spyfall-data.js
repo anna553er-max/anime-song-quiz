@@ -1001,7 +1001,538 @@
     }
   ];
 
-  // 40 Fun Prompt Cards to keep conversation lively
+  // 52 Iconic Anime Series (26 mutual pairs via undercoverId)
+  const SERIES = [
+    // ---- SHONEN (12) ----
+    {
+      id: 'one-piece',
+      pack: 'shonen',
+      icon: '🏴‍☠️',
+      nameTh: 'วันพีซ',
+      nameEn: 'One Piece',
+      genre: 'ผจญภัย / โจรสลัด',
+      vibe: 'ออกเรือตามล่าสมบัติระดับตำนาน ผลปีศาจ หมวกฟาง เพื่อนพ้องข้ามทะเลทั้งโลก',
+      undercoverId: 'naruto'
+    },
+    {
+      id: 'naruto',
+      pack: 'shonen',
+      icon: '🍥',
+      nameTh: 'นารูโตะ นินจาจอมคาถา',
+      nameEn: 'Naruto',
+      genre: 'นินจา / แอ็กชัน',
+      vibe: 'หมู่บ้านนินจา คาถาแยกเงา สัตว์หาง มิตรภาพกับคู่แข่งตลอดกาล',
+      undercoverId: 'one-piece'
+    },
+    {
+      id: 'dragon-ball',
+      pack: 'shonen',
+      icon: '🐉',
+      nameTh: 'ดราก้อนบอล',
+      nameEn: 'Dragon Ball',
+      genre: 'ต่อสู้ / พลังงานเหนือมนุษย์',
+      vibe: 'ตามหาลูกแก้ว 7 ลูก แปลงร่างผมทอง ปล่อยคลื่นเต่า และศึกประลองยุทธ์สะท้านจักรวาล',
+      undercoverId: 'one-punch-man'
+    },
+    {
+      id: 'one-punch-man',
+      pack: 'shonen',
+      icon: '🥊',
+      nameTh: 'วันพันช์แมน',
+      nameEn: 'One Punch Man',
+      genre: 'ฮีโร่ / แอ็กชันคอเมดี้',
+      vibe: 'สมาคมฮีโร่จัดแรงก์ สัตว์ประหลาดบุกเมือง และพระเอกต่อยหมัดเดียวปลิว',
+      undercoverId: 'dragon-ball'
+    },
+    {
+      id: 'my-hero-academia',
+      pack: 'shonen',
+      icon: '🦸',
+      nameTh: 'มายฮีโร่ อคาเดเมีย',
+      nameEn: 'My Hero Academia',
+      genre: 'ซูเปอร์ฮีโร่ / โรงเรียน',
+      vibe: 'สังคมพลังอัตลักษณ์ โรงเรียนฝึกฮีโร่ ปะทะสมาพันธ์วิลเลิน',
+      undercoverId: 'black-clover'
+    },
+    {
+      id: 'black-clover',
+      pack: 'shonen',
+      icon: '☘️',
+      nameTh: 'แบล็คโคลเวอร์',
+      nameEn: 'Black Clover',
+      genre: 'เวทมนตร์ / อัศวิน',
+      vibe: 'กริมัวร์ใบโคลเวอร์ หน่วยอัศวินเวทมนตร์ และคู่แข่งจากบ้านเดียวกันชิงตำแหน่งจักรพรรดิ',
+      undercoverId: 'my-hero-academia'
+    },
+    {
+      id: 'hunter-x-hunter',
+      pack: 'shonen',
+      icon: '🪪',
+      nameTh: 'ฮันเตอร์ x ฮันเตอร์',
+      nameEn: 'Hunter x Hunter',
+      genre: 'ผจญภัย / วางกลยุทธ์เน็น',
+      vibe: 'สอบชิงใบอนุญาตฮันเตอร์ พลังสายเน็น 4-6 แบบ ชิงไหวชิงพริบกับกลุ่มโจรเงามายา',
+      undercoverId: 'fullmetal-alchemist'
+    },
+    {
+      id: 'fullmetal-alchemist',
+      pack: 'shonen',
+      icon: '⚗️',
+      nameTh: 'แขนกล คนแปรธาตุ',
+      nameEn: 'Fullmetal Alchemist: Brotherhood',
+      genre: 'ดาร์กแฟนตาซี / เล่นแร่แปรธาตุ',
+      vibe: 'กฎการแลกเปลี่ยนที่เท่าเทียม สองพี่น้องตามหาศิลานักปราชญ์เพื่อทวงคืนร่างกาย',
+      undercoverId: 'hunter-x-hunter'
+    },
+    {
+      id: 'bleach',
+      pack: 'shonen',
+      icon: '⚔️',
+      nameTh: 'เทพมรณะ บลีช',
+      nameEn: 'Bleach',
+      genre: 'ยมทูต / ดาบฟันวิญญาณ',
+      vibe: 'ยมทูต 13 หน่วยพิทักษ์ ปราบฮอลโลว์และอารันคาร์ ตะโกนปลดปล่อยดาบบังไค',
+      undercoverId: 'demon-slayer'
+    },
+    {
+      id: 'attack-on-titan',
+      pack: 'shonen',
+      icon: '🧱',
+      nameTh: 'ผ่าพิภพไททัน',
+      nameEn: 'Attack on Titan',
+      genre: 'ดาร์กแอ็กชัน / เอาชีวิตรอด',
+      vibe: 'กำแพงยักษ์กันยักษ์กินคน เครื่องเคลื่อนย้าย 3 มิติ และความจริงนอกกำแพงสุดช็อก',
+      undercoverId: 'code-geass'
+    },
+    {
+      id: 'pokemon',
+      pack: 'shonen',
+      icon: '⚡',
+      nameTh: 'โปเกมอน',
+      nameEn: 'Pokémon',
+      genre: 'ผจญภัย / คู่หูมอนสเตอร์',
+      vibe: 'เทรนเนอร์ออกเดินทางจับคู่หูใส่บอลกลม ท้าชิงเข็มกลัดยิมเพื่อเป็นมาสเตอร์',
+      undercoverId: 'digimon'
+    },
+    {
+      id: 'digimon',
+      pack: 'shonen',
+      icon: '💾',
+      nameTh: 'ดิจิมอน แอดเวนเจอร์',
+      nameEn: 'Digimon Adventure',
+      genre: 'ผจญภัย / โลกดิจิทัล',
+      vibe: 'เด็กที่ถูกเลือกหลุดเข้าโลกดิจิทัล พัฒนาร่างคู่หูด้วยดิจิไวซ์และตราประจำตัว',
+      undercoverId: 'pokemon'
+    },
+
+    // ---- MODERN (12) ----
+    {
+      id: 'demon-slayer',
+      pack: 'modern',
+      icon: '🦋',
+      nameTh: 'ดาบพิฆาตอสูร',
+      nameEn: 'Demon Slayer',
+      genre: 'ล่าอสูร / ดาบปราณ',
+      vibe: 'ยุคราชวงศ์ไทโช ใช้วิชาปราณฟันคออสูร กลุ่มเสาหลัก และน้องสาวในกล่องไม้',
+      undercoverId: 'bleach'
+    },
+    {
+      id: 'jujutsu-kaisen',
+      pack: 'modern',
+      icon: '🧿',
+      nameTh: 'มหาเวทย์ผนึกมาร',
+      nameEn: 'Jujutsu Kaisen',
+      genre: 'ไสยเวท / แอ็กชันยุคใหม่',
+      vibe: 'โรงเรียนนักไสยเวท กางอาณาเขต ประกายทมิฬ และนิ้วคำสาปสุดอันตราย',
+      undercoverId: 'chainsaw-man'
+    },
+    {
+      id: 'chainsaw-man',
+      pack: 'modern',
+      icon: '🪚',
+      nameTh: 'มนุษย์เลื่อยยนต์',
+      nameEn: 'Chainsaw Man',
+      genre: 'ดาร์กแอ็กชัน / ปีศาจ',
+      vibe: 'ปีศาจเกิดจากความกลัว ทำสัญญากับปีศาจในหน่วยล่าปีศาจทางการสุดโหดและกาว',
+      undercoverId: 'jujutsu-kaisen'
+    },
+    {
+      id: 'spy-x-family',
+      pack: 'modern',
+      icon: '🥜',
+      nameTh: 'สปาย x แฟมิลี',
+      nameEn: 'SPY x FAMILY',
+      genre: 'สายลับ / ครอบครัวปลอมสุดป่วน',
+      vibe: 'พ่อเป็นสายลับ แม่เป็นนักฆ่า ลูกสาวอ่านใจได้ แต่ไม่มีใครรู้ความลับของกันและกัน',
+      undercoverId: 'lycoris-recoil'
+    },
+    {
+      id: 'lycoris-recoil',
+      pack: 'modern',
+      icon: '☕',
+      nameTh: 'ไลโคริส รีคอยล์',
+      nameEn: 'Lycoris Recoil',
+      genre: 'คู่หูสายลับสาว / แอ็กชัน',
+      vibe: 'ร้านกาแฟบังหน้า องค์กรสาวน้อยชุดนักเรียนทำงานลับรักษาความสงบในโตเกียว',
+      undercoverId: 'spy-x-family'
+    },
+    {
+      id: 'oshi-no-ko',
+      pack: 'modern',
+      icon: '🌟',
+      nameTh: 'เกิดใหม่เป็นลูกโอชิ',
+      nameEn: 'Oshi no Ko',
+      genre: 'วงการบันเทิง / ดราม่าสืบสวน',
+      vibe: 'เบื้องหลังไอดอล การแสดง ดราม่าโซเชียล กับการสืบหาตัวตนพ่อตัวจริง',
+      undercoverId: 'kaguya-sama'
+    },
+    {
+      id: 'death-note',
+      pack: 'modern',
+      icon: '📓',
+      nameTh: 'สมุดมรณะ เดธโน้ต',
+      nameEn: 'Death Note',
+      genre: 'จิตวิทยา / สืบสวนเฉือนคม',
+      vibe: 'เขียนชื่อลงสมุดแล้วคนตาย เกมชิงไหวชิงพริบระหว่างฆาตกรอัจฉริยะกับนักสืบระดับโลก',
+      undercoverId: 'detective-conan'
+    },
+    {
+      id: 'shibou-yuugi',
+      pack: 'modern',
+      icon: '🎲',
+      nameTh: 'Shibou Yuugi de Meshi wo Kuu (เกมมรณะหาเลี้ยงชีพ)',
+      nameEn: 'Shibou Yuugi de Meshi wo Kuu',
+      genre: 'เดธเกม / เอาชีวิตรอด',
+      vibe: 'หญิงสาวลงเล่นเกมกับดักอันตรายในชุดเมดเพื่อแลกเงินรางวัลหาเลี้ยงชีพทีละด่าน',
+      undercoverId: 'kakegurui'
+    },
+    {
+      id: 'kakegurui',
+      pack: 'modern',
+      icon: '🃏',
+      nameTh: 'โคตรเซียนโรงเรียนพนัน',
+      nameEn: 'Kakegurui',
+      genre: 'พนันจิตวิทยา / โรงเรียน',
+      vibe: 'โรงเรียนตัดสินชนชั้นด้วยเกมพนันเดิมพันสูง สภานักเรียนโหด และสาวคลั่งความเสี่ยง',
+      undercoverId: 'shibou-yuugi'
+    },
+    {
+      id: 'tokyo-ghoul',
+      pack: 'modern',
+      icon: '🎭',
+      nameTh: 'โตเกียวกูล',
+      nameEn: 'Tokyo Ghoul',
+      genre: 'ดาร์กแฟนตาซี / แฝงตัวในเมือง',
+      vibe: 'อมนุษย์กินเนื้อมนุษย์ ดื่มได้แค่กาแฟ ใส่หน้ากากและอยู่กึ่งกลางสองโลก',
+      undercoverId: 'dandadan'
+    },
+    {
+      id: 'dandadan',
+      pack: 'modern',
+      icon: '🛸',
+      nameTh: 'ดันดาดัน',
+      nameEn: 'Dan Da Dan',
+      genre: 'ลี้ลับ / เอเลี่ยนปะทะผีสุดฮา',
+      vibe: 'สายเชื่อผีเจอกับสายเชื่อเอเลี่ยน แอ็กชันหลุดโลกความเร็วสูงแถมเคมีพระนางโคตรน่ารัก',
+      undercoverId: 'tokyo-ghoul'
+    },
+    {
+      id: 'solo-leveling',
+      pack: 'modern',
+      icon: '🕶️',
+      nameTh: 'โซโล เลเวลลิ่ง',
+      nameEn: 'Solo Leveling',
+      genre: 'ฮันเตอร์ดันเจี้ยน / อัปเลเวล',
+      vibe: 'เกตมอนสเตอร์โผล่กลางโลกจริง ฮันเตอร์อ่อนแอสุดได้ระบบอัปเวลคนเดียวและทัพเงา',
+      undercoverId: 'sword-art-online'
+    },
+
+    // ---- FANTASY / ISEKAI / DRAMA (14) ----
+    {
+      id: 'code-geass',
+      pack: 'fantasy',
+      icon: '♟️',
+      nameTh: 'โค้ด กีอัส',
+      nameEn: 'Code Geass',
+      genre: 'สงครามหุ่นรบ / กลยุทธ์ปฏิวัติ',
+      vibe: 'พลังสั่งการสมบูรณ์ในดวงตา ชายสวมหน้ากากนำกองทัพปฏิวัติปะทะจักรวรรดิ',
+      undercoverId: 'attack-on-titan'
+    },
+    {
+      id: 'sword-art-online',
+      pack: 'fantasy',
+      icon: '⚔️',
+      nameTh: 'ซอร์ดอาร์ตออนไลน์',
+      nameEn: 'Sword Art Online',
+      genre: 'เกม VR เสมือนจริง / แฟนตาซี',
+      vibe: 'ติดในเกมออนไลน์ที่ตายจริงถ้า HP หมด ต้องเคลียร์หอคอย 100 ชั้นให้ได้',
+      undercoverId: 'solo-leveling'
+    },
+    {
+      id: 'frieren',
+      pack: 'fantasy',
+      icon: '🪄',
+      nameTh: 'ฟรีเรน คำอธิษฐานในวันที่จากลา',
+      nameEn: 'Frieren: Beyond Journey’s End',
+      genre: 'แฟนตาซีอบอุ่น / ออกเดินทาง',
+      vibe: 'หลังปราบจอมมารได้แล้ว เอลฟ์อายุยืนออกเดินทางซึมซับความทรงจำและเก็บสะสมเวทเล็กๆ',
+      undercoverId: 'dungeon-meshi'
+    },
+    {
+      id: 'dungeon-meshi',
+      pack: 'fantasy',
+      icon: '🍲',
+      nameTh: 'สูตรลับตำรับดันเจี้ยน',
+      nameEn: 'Delicious in Dungeon',
+      genre: 'แฟนตาซีผจญภัย / ทำอาหารมอนสเตอร์',
+      vibe: 'บุกลงดันเจี้ยนช่วยเพื่อนแต่ไม่มีเงินซื้อเสบียง เลยจับมอนสเตอร์มาต้มผัดแกงทอดกินจริงจัง',
+      undercoverId: 'frieren'
+    },
+    {
+      id: 're-zero',
+      pack: 'fantasy',
+      icon: '⏳',
+      nameTh: 'รีเซ็ตชีวิต ฝ่าวิกฤตต่างโลก',
+      nameEn: 'Re:ZERO',
+      genre: 'ต่างโลก / ย้อนเวลาเมื่อตาย',
+      vibe: 'หนุ่มบ้านนอกถูกส่งมาต่างโลกแบบไร้พลังเทพ มีแค่ตายแล้ววนกลับมาจุดเซฟเดิมฝ่าความสิ้นหวัง',
+      undercoverId: 'mushoku-tensei'
+    },
+    {
+      id: 'mushoku-tensei',
+      pack: 'fantasy',
+      icon: '📖',
+      nameTh: 'เกิดชาตินี้พี่ต้องเทพ',
+      nameEn: 'Mushoku Tensei',
+      genre: 'ต่างโลก / เติบโตตั้งแต่เกิดใหม่',
+      vibe: 'เริ่มต้นชีวิตใหม่เป็นเด็กทารกในโลกดาบและเวทมนตร์ ค่อยๆ โต ออกเดินทางทั่วทวีป',
+      undercoverId: 're-zero'
+    },
+    {
+      id: 'konosuba',
+      pack: 'fantasy',
+      icon: '💥',
+      nameTh: 'ขอให้โชคดีมีชัยในโลกแฟนตาซี!',
+      nameEn: 'KonoSuba',
+      genre: 'ต่างโลก / ตลกปั่นสุดกาว',
+      vibe: 'ปาร์ตี้ 4 คนสติหลุด เทพธิดาไร้ประโยชน์ เมกุมินเวทระเบิด และชีวิตติดหนี้ในกิลด์',
+      undercoverId: 'overlord'
+    },
+    {
+      id: 'overlord',
+      pack: 'fantasy',
+      icon: '💀',
+      nameTh: 'โอเวอร์ลอร์ด จอมมารพิชิตโลก',
+      nameEn: 'Overlord',
+      genre: 'ต่างโลก / ฝั่งตัวร้ายครองโลก',
+      vibe: 'เกมปิดเซิร์ฟแต่ติดอยู่ในร่างบอสโครงกระดูกพร้อมลูกน้องเลเวล 100 แสนภักดีทั้งสุสาน',
+      undercoverId: 'konosuba'
+    },
+    {
+      id: 'tensura',
+      pack: 'fantasy',
+      icon: '🫧',
+      nameTh: 'เกิดใหม่ทั้งทีก็เป็นสไลม์ไปซะแล้ว',
+      nameEn: 'That Time I Got Reincarnated as a Slime',
+      genre: 'ต่างโลก / สร้างเมืองมอนสเตอร์',
+      vibe: 'จากพนักงานบริษัทกลายเป็นสไลม์ฟ้าแสนเก่ง ผูกมิตรมังกรและสร้างประเทศของเหล่ามอนสเตอร์',
+      undercoverId: 'eminence-in-shadow'
+    },
+    {
+      id: 'eminence-in-shadow',
+      pack: 'fantasy',
+      icon: '🌑',
+      nameTh: 'ชีวิตไม่ต้องเด่น ขอแค่เป็นเทพในเงา',
+      nameEn: 'The Eminence in Shadow',
+      genre: 'ต่างโลก / เบียวเทพขั้นสุด',
+      vibe: 'พระเอกเล่นบทตัวประกอบจืดๆ แต่เบื้องหลังแกล้งสร้างองค์กรลับสู้ลัทธิ... ที่ดันมีจริงเฉย',
+      undercoverId: 'tensura'
+    },
+    {
+      id: 'spirited-away',
+      pack: 'fantasy',
+      icon: '🏮',
+      nameTh: 'มิติวิญญาณมหัศจรรย์',
+      nameEn: 'Spirited Away',
+      genre: 'แอนิเมชันจิบลิ / แฟนตาซี',
+      vibe: 'หลงเข้าไปในเมืองเทพเจ้า พ่อแม่โดนสาปเป็นหมู ต้องทำงานในโรงอาบน้ำเพื่อหาทางกลับบ้าน',
+      undercoverId: 'your-name'
+    },
+    {
+      id: 'your-name',
+      pack: 'fantasy',
+      icon: '☄️',
+      nameTh: 'หลับตาฝัน ถึงชื่อเธอ',
+      nameEn: 'Your Name (Kimi no Na wa)',
+      genre: 'มูฟวี่โรแมนติก / สลับร่างข้ามเวลา',
+      vibe: 'หนุ่มเมืองหลวงกับสาวชนบทสลับร่างกันในฝัน กับเหตุการณ์ดาวตกสีสวยและเส้นด้ายผูกชะตา',
+      undercoverId: 'spirited-away'
+    },
+    {
+      id: 'apothecary-diaries',
+      pack: 'fantasy',
+      icon: '🧪',
+      nameTh: 'สืบคดีปริศนา หมอยาตำรับโคมแดง',
+      nameEn: 'The Apothecary Diaries',
+      genre: 'วังหลังจีนโบราณ / สืบสวนยาพิษ',
+      vibe: 'สาวหมอยาสุดเนิร์ดเรื่องสมุนไพรและพิษ ต้องมาไขคดีลึกลับในราชสำนักฝ่ายใน',
+      undercoverId: 'violet-evergarden'
+    },
+    {
+      id: 'violet-evergarden',
+      pack: 'fantasy',
+      icon: '✉️',
+      nameTh: 'ไวโอเล็ต เอเวอร์การ์เดน',
+      nameEn: 'Violet Evergarden',
+      genre: 'ดราม่ากินใจ / จดหมาย',
+      vibe: 'สาวอดีตทหารแขนกลทำงานพิมพ์จดหมายแทนใจผู้คน งานภาพละเอียดสวยและทำเอาน้ำตาแตกทุกตอน',
+      undercoverId: 'apothecary-diaries'
+    },
+
+    // ---- SLICE OF LIFE / SPORTS / MUSIC / ROMCOM (14) ----
+    {
+      id: 'kaguya-sama',
+      pack: 'slice',
+      icon: '💌',
+      nameTh: 'สารภาพรักกับคุณคางุยะซะดีๆ',
+      nameEn: 'Kaguya-sama: Love Is War',
+      genre: 'โรแมนติกคอเมดี้ / สภานักเรียน',
+      vibe: 'หัวกะทิสองคนในสภานักเรียนไม่ยอมสารภาพรักก่อน เลยแข่งวางแผนจิตวิทยาหลอกให้อีกฝ่ายพูดก่อน',
+      undercoverId: 'oshi-no-ko'
+    },
+    {
+      id: 'detective-conan',
+      pack: 'slice',
+      icon: '🔍',
+      nameTh: 'ยอดนักสืบจิ๋วโคนัน',
+      nameEn: 'Detective Conan',
+      genre: 'สืบสวนสอบสวน / คดีฆาตกรรม',
+      vibe: 'นักสืบม.ปลายกินยาหดตัวเป็นเด็กประถม ไขคดีห้องปิดตายพร้อมไล่ล่าองค์กรชุดดำยาวนานกว่า 1,000 ตอน',
+      undercoverId: 'death-note'
+    },
+    {
+      id: 'blue-lock',
+      pack: 'slice',
+      icon: '⚽',
+      nameTh: 'ขังดวลแข้ง บลูล็อก',
+      nameEn: 'Blue Lock',
+      genre: 'กีฬาฟุตบอล / อีโก้ชิงตำแหน่ง',
+      vibe: 'กักตัวกองหน้า 300 คนมาคัดเหลือสุดยอดกองหน้าตัวคนเดียวของญี่ปุ่น แข่งเข้มข้นดุจโชเน็นสายพลัง',
+      undercoverId: 'haikyuu'
+    },
+    {
+      id: 'haikyuu',
+      pack: 'slice',
+      icon: '🏐',
+      nameTh: 'ไฮคิว!! คู่ตบฟ้าประทาน',
+      nameEn: 'Haikyuu!!',
+      genre: 'กีฬาวอลเลย์บอล / ทีมเวิร์ก',
+      vibe: 'โรงเรียนอีกาที่ตกอับกลับมามีไฟอีกครั้งเพราะมือตบตัวจิ๋วกับเซตเตอร์อัจฉริยะ บุกทัวร์นาเมนต์ระดับประเทศ',
+      undercoverId: 'blue-lock'
+    },
+    {
+      id: 'bocchi-the-rock',
+      pack: 'slice',
+      icon: '🎸',
+      nameTh: 'บจจิ เดอะ ร็อก!',
+      nameEn: 'Bocchi the Rock!',
+      genre: 'วงดนตรี / ตลกสาวขี้อาย',
+      vibe: 'มือกีตาร์อินโทรเวิร์ตขั้นสุดแอบเล่นในตู้เสื้อผ้า ถูกดึงเข้าวงร็อกในไลฟ์เฮาส์ชิโมคิตาซาวะ',
+      undercoverId: 'k-on'
+    },
+    {
+      id: 'k-on',
+      pack: 'slice',
+      icon: '🍰',
+      nameTh: 'เค-อง! ก๊วนดนตรีแป๋วแหวว',
+      nameEn: 'K-ON!',
+      genre: 'ดนตรี / ชีวิตนักเรียนมัธยม',
+      vibe: 'ชมรมดนตรีเบาสมองหลังเลิกเรียน จิบชา กินเค้ก มากกว่าซ้อมเล่นคอนเสิร์ต',
+      undercoverId: 'bocchi-the-rock'
+    },
+    {
+      id: 'yuru-camp',
+      pack: 'slice',
+      icon: '⛺',
+      nameTh: 'แคมป์สบายสไตล์สาวๆ (Yuru Camp)',
+      nameEn: 'Yuru Camp',
+      genre: 'ชิล / กางเต็นท์หน้าหนาว',
+      vibe: 'สาวๆ กางเต็นท์ดูวิวภูเขาไฟฟูจิ ต้มมาม่า ทำชาบูกลางลมหนาว ดูแล้วอบอุ่นหัวใจสุดๆ',
+      undercoverId: 'uma-musume'
+    },
+    {
+      id: 'uma-musume',
+      pack: 'slice',
+      icon: '🏇',
+      nameTh: 'สาวม้าโมเอะ (Uma Musume)',
+      nameEn: 'Uma Musume: Pretty Derby',
+      genre: 'กีฬาแข่งวิ่ง / ไอดอลสาวม้า',
+      vibe: 'สาวน้อยหูม้าวิ่งแข่งความเร็วในสนามแข่งและร้องเต้นคอนเสิร์ตผู้ชนะหลังเข้าเส้นชัย',
+      undercoverId: 'yuru-camp'
+    },
+    {
+      id: 'horimiya',
+      pack: 'slice',
+      icon: '🏫',
+      nameTh: 'โฮริมิยะ สาวมั่นกับนายมืดมน',
+      nameEn: 'Horimiya',
+      genre: 'รักวัยรุ่น / ชีวิตมัธยม',
+      vibe: 'สาวฮอตที่บ้านลุยงานบ้านกับหนุ่มเงียบหลังห้องที่จริงๆ เจาะหูสักลายสุดหล่อ',
+      undercoverId: 'my-dress-up-darling'
+    },
+    {
+      id: 'my-dress-up-darling',
+      pack: 'slice',
+      icon: '🧵',
+      nameTh: 'หนุ่มเย็บผ้ากับสาวนักคอสเพลย์',
+      nameEn: 'My Dress-Up Darling',
+      genre: 'คอเมดี้หวาน / คอสเพลย์',
+      vibe: 'หนุ่มขี้อายทำตุ๊กตาฮินะมาจับคู่เย็บชุดคอสเพลย์ให้สาวแกลสุดฮอตตัวท็อปของห้อง',
+      undercoverId: 'horimiya'
+    },
+    {
+      id: 'your-lie-in-april',
+      pack: 'slice',
+      icon: '🎹',
+      nameTh: 'เพลงรักสองหัวใจ',
+      nameEn: 'Your Lie in April',
+      genre: 'ดนตรีคลาสสิก / ดราม่าเรียกน้ำตา',
+      vibe: 'นักเปียโนที่เคยสูญเสียเสียงดนตรีกลับมาเห็นโลกมีสีสันอีกครั้งเพราะสาวไวโอลินสายอิสระในฤดูใบไม้ผลิ',
+      undercoverId: 'anohana'
+    },
+    {
+      id: 'anohana',
+      pack: 'slice',
+      icon: '🌼',
+      nameTh: 'ดอกไม้ มิตรภาพ และความทรงจำ',
+      nameEn: 'Anohana',
+      genre: 'มิตรภาพวัยเด็ก / ดราม่าเรียกน้ำตา',
+      vibe: 'กลุ่มเพื่อนสมัยเด็กที่แตกแยกกลับมารวมตัวทำตามคำขอของวิญญาณเพื่อนสาวในฤดูร้อน',
+      undercoverId: 'your-lie-in-april'
+    },
+    {
+      id: 'doraemon',
+      pack: 'slice',
+      icon: '🔔',
+      nameTh: 'โดราเอมอน',
+      nameEn: 'Doraemon',
+      genre: 'ครอบครัว / ของวิเศษในตำนาน',
+      vibe: 'หุ่นยนต์แมวฟ้ามาจากอนาคต ล้วงกระเป๋าหน้าท้องหยิบของวิเศษช่วยเด็กชายขี้แยที่ชอบโดนแกล้ง',
+      undercoverId: 'crayon-shinchan'
+    },
+    {
+      id: 'crayon-shinchan',
+      pack: 'slice',
+      icon: '🖍️',
+      nameTh: 'เครยอนชินจัง',
+      nameEn: 'Crayon Shin-chan',
+      genre: 'ตลกครอบครัว / เด็กอนุบาลจอมป่วน',
+      vibe: 'เด็กอนุบาล 5 ขวบคิ้วหนาชอบโชว์ท่าแปลกๆ กวนประสาทแม่และพี่สาวประจำบ้านโนฮาระ',
+      undercoverId: 'doraemon'
+    }
+  ];
+
+  // 52 Fun Prompt Cards to keep conversation lively
   const PROMPT_CARDS = [
     // Locations (12)
     { id: 'loc-1', mode: 'locations', text: 'ถ้าเกิดไฟดับหรือมีเหตุฉุกเฉินที่นี่ คุณจะวิ่งไปหลบตรงไหนเป็นอันดับแรก?' },
@@ -1043,6 +1574,20 @@
     { id: 'snd-9', mode: 'sound', text: 'เสียงเพลงนี้ฟังแล้วเหมือนเพลงเปิด (OP) สุดปัง หรือเพลงจบ (ED) ชิลๆ?' },
     { id: 'snd-10', mode: 'sound', text: 'ถ้าต้องอธิบายมู้ดของเพลงนี้ด้วยอีโมจิในหัว 1 อัน คุณนึกถึงอารมณ์แบบไหน?' },
 
+    // Anime Series Spyfall (12)
+    { id: 'ani-1', mode: 'anime', text: 'อนิเมะเรื่องนี้ฉายจบไปแล้ว ยังออนแอร์อยู่ หรือเป็นเรื่องยาวระดับตำนาน?' },
+    { id: 'ani-2', mode: 'anime', text: 'ถ้าเปิดดูเรื่องนี้ตอนแรกสุด จุดที่ทำให้คนดูติดหนึบคือฉากแอ็กชัน ตลก ดราม่า หรือปริศนา?' },
+    { id: 'ani-3', mode: 'anime', text: 'ตัวละครเอกของเรื่องนี้มีความสามารถพิเศษเหนือมนุษย์หรือเวทมนตร์ไหม หรือเป็นคนธรรมดา?' },
+    { id: 'ani-4', mode: 'anime', text: 'ฉากหลังหลักของเรื่องนี้อยู่ในญี่ปุ่นยุคปัจจุบัน, โรงเรียน, อดีตโบราณ หรือโลกแฟนตาซี/ต่างโลก?' },
+    { id: 'ani-5', mode: 'anime', text: 'ในเรื่องนี้มีโอกาสเห็นตัวละครหลักตายหรือฉากปวดตับมากน้อยแค่ไหน (เต็ม 10)?' },
+    { id: 'ani-6', mode: 'anime', text: 'เพลงเปิด (OP) ของเรื่องนี้ดังและติดหูขนาดไหน ถ้าฮัมขึ้นมาคนรอบข้างจะรู้จักเลยไหม?' },
+    { id: 'ani-7', mode: 'anime', text: 'ถ้าชวนคนที่เพิ่งเริ่มดูอนิเมะดูเรื่องนี้ คุณจะแนะนำเป็นเรื่องแรกๆ ไหม?' },
+    { id: 'ani-8', mode: 'anime', text: 'โทนสีหรือบรรยากาศของเรื่องนี้เน้นสดใสอบอุ่น หรือหม่นมืดตึงเครียดมากกว่ากัน?' },
+    { id: 'ani-9', mode: 'anime', text: 'เรื่องนี้เด่นที่ตัวละครเอกลุยเดี่ยว เป็นคู่หูดูโอ้ หรือเป็นกลุ่มแก๊ง/ปาร์ตี้ใหญ่?' },
+    { id: 'ani-10', mode: 'anime', text: 'จุดขายที่พอพูดปุ๊บคนดูอ๋อทันที (เช่น อาชีพ กีฬา ของวิเศษ หรือกฎเกม) คือแนวไหน?' },
+    { id: 'ani-11', mode: 'anime', text: 'ถ้าต้องไปใช้ชีวิตเป็นตัวประกอบในโลกของเรื่องนี้ ชีวิตคุณจะปลอดภัยไหม?' },
+    { id: 'ani-12', mode: 'anime', text: 'คุณคิดว่ากลุ่มเพื่อนเรามีใครไม่เคยดูเรื่องนี้บ้างไหม — แอบถามลองเชิงสิ!' },
+
     // General / Mind-game (6)
     { id: 'gen-1', mode: 'general', text: 'ตอนนี้คุณสงสัยใครที่สุดในวง? จ้องตาเขาแล้วถามคำถาม 1 ข้อเลย!' },
     { id: 'gen-2', mode: 'general', text: 'ให้ตอบแบบไม่ต้องคิดนาน: เรื่องนี้มีตัวละครหลักที่เราคุ้นเคยใส่แว่นหรือชุดนักเรียนไหม?' },
@@ -1055,6 +1600,7 @@
   AniQuiz.SPYFALL_DATA = {
     PACKS: PACKS,
     LOCATIONS: LOCATIONS,
+    SERIES: SERIES,
     CHARACTERS: CHARACTERS,
     PROMPT_CARDS: PROMPT_CARDS
   };

@@ -2,7 +2,13 @@
   'use strict';
 
   const AniQuiz = (global.AniQuiz = global.AniQuiz || {});
-  const DATA = AniQuiz.SPYFALL_DATA || { PACKS: [], LOCATIONS: [], CHARACTERS: [], PROMPT_CARDS: [] };
+  const DATA = AniQuiz.SPYFALL_DATA || {
+    PACKS: [],
+    LOCATIONS: [],
+    SERIES: [],
+    CHARACTERS: [],
+    PROMPT_CARDS: []
+  };
   const SFX = AniQuiz.SFX || {
     playClick: function () {},
     playCorrect: function () {},
@@ -598,7 +604,12 @@
 
   // ==================== BUILD ROUND & ASSIGN ROLES ====================
   function getFilteredItems(variant, pack) {
-    const list = variant === 'character' ? DATA.CHARACTERS : DATA.LOCATIONS;
+    const list =
+      variant === 'anime'
+        ? DATA.SERIES || []
+        : variant === 'character'
+          ? DATA.CHARACTERS || []
+          : DATA.LOCATIONS || [];
     if (!pack || pack === 'all') return list.slice();
     const filtered = list.filter(function (item) {
       return item.pack === pack;
@@ -733,7 +744,12 @@
         spyPick ? spyPick.song : null
       );
     } else {
-      const fullList = variant === 'character' ? DATA.CHARACTERS : DATA.LOCATIONS;
+      const fullList =
+        variant === 'anime'
+          ? DATA.SERIES || []
+          : variant === 'character'
+            ? DATA.CHARACTERS || []
+            : DATA.LOCATIONS || [];
       const pool = getFilteredItems(variant, settingsCopy.pack);
       const picked = pool[Math.floor(Math.random() * pool.length)];
       secretItem = picked;
@@ -766,7 +782,7 @@
             icon: c.icon,
             nameTh: c.nameTh,
             nameEn: c.nameEn,
-            anime: c.anime
+            anime: c.anime || c.genre || c.nameEn
           };
         })
       );
@@ -796,9 +812,11 @@
             variant === 'locations'
               ? 'บทบาทของคุณ: ' +
                 (undercoverRolesPool[underCursor++ % undercoverRolesPool.length] || 'สมาชิกประจำสถานที่')
-              : variant === 'character'
-                ? 'จุดเด่น: ' + undercoverItem.vibe
-                : 'ฟังเพลงพรีวิว 30 วิ แล้วคุยเปรียบเทียบฟีลลิ่งกับเพื่อนให้เนียน!';
+              : variant === 'anime'
+                ? 'คำใบ้แนวเรื่อง: ' + undercoverItem.vibe
+                : variant === 'character'
+                  ? 'จุดเด่น: ' + undercoverItem.vibe
+                  : 'ฟังเพลงพรีวิว 30 วิ แล้วคุยเปรียบเทียบฟีลลิ่งกับเพื่อนให้เนียน!';
 
           assignmentsById[player.id] = {
             roleType: 'spy',
@@ -811,7 +829,9 @@
             subtitle:
               variant === 'sound'
                 ? 'กดปุ่ม "ฟังเพลงลับ" แล้วจับพิรุธเพื่อน (กดดูชื่อเรื่องได้ถ้าไม่ชัวร์)'
-                : undercoverItem.nameEn + ' • ' + undercoverItem.anime,
+                : variant === 'anime'
+                  ? undercoverItem.nameEn + ' • ' + undercoverItem.genre
+                  : undercoverItem.nameEn + ' • ' + undercoverItem.anime,
             roleDesc: uRole,
             itemId: undercoverItem.id,
             audio:
@@ -834,14 +854,21 @@
             title:
               variant === 'locations'
                 ? 'ไม่รู้สถานที่!'
-                : variant === 'character'
-                  ? 'ไม่รู้ตัวละคร!'
-                  : 'คุณไม่ได้ยินเสียงเพลง!',
-            subtitle: 'ตั้งใจฟังคำถามและคำตอบของเพื่อนเพื่อเดาความจริง',
+                : variant === 'anime'
+                  ? 'ไม่รู้ชื่อเรื่องอนิเมะ!'
+                  : variant === 'character'
+                    ? 'ไม่รู้ตัวละคร!'
+                    : 'คุณไม่ได้ยินเสียงเพลง!',
+            subtitle:
+              variant === 'anime'
+                ? 'ตั้งใจฟังคำถามและคำตอบของเพื่อนเพื่อเดาว่าพูดถึงเรื่องอะไร'
+                : 'ตั้งใจฟังคำถามและคำตอบของเพื่อนเพื่อเดาความจริง',
             roleDesc:
               variant === 'sound'
                 ? 'เนียนตอบเรื่องจังหวะและฟีลเพลงให้เหมือนคนอื่น แล้วเดาว่าเพื่อนกำลังฟังเพลงจากเรื่องอะไร!'
-                : 'ห้ามหลุดพิรุธ! พยายามเก็บคำใบ้แล้วกดปุ่มขอทายคำตอบเมื่อมั่นใจ หรือรอดโหวตให้ได้!',
+                : variant === 'anime'
+                  ? 'ห้ามหลุดพิรุธ! ฟังแนวเรื่อง บรรยากาศ และพล็อตแล้วเดาชื่อเรื่องอนิเมะให้ถูก!'
+                  : 'ห้ามหลุดพิรุธ! พยายามเก็บคำใบ้แล้วกดปุ่มขอทายคำตอบเมื่อมั่นใจ หรือรอดโหวตให้ได้!',
             itemId: '',
             audio: null
           };
@@ -850,9 +877,11 @@
         const jRole =
           variant === 'locations'
             ? 'บทบาทบังหน้า: ' + (rolesPool[roleCursor++ % rolesPool.length] || 'ผู้มาเยือน')
-            : variant === 'character'
-              ? 'คำใบ้: ' + secretItem.vibe
-              : 'คุณฟังเพลงเดียวกับชาวบ้าน — แต่จงทำตัวแปลกๆ ให้เพื่อนโหวตคุณออก!';
+            : variant === 'anime'
+              ? 'แนวเรื่อง: ' + secretItem.vibe
+              : variant === 'character'
+                ? 'คำใบ้: ' + secretItem.vibe
+                : 'คุณฟังเพลงเดียวกับชาวบ้าน — แต่จงทำตัวแปลกๆ ให้เพื่อนโหวตคุณออก!';
 
         assignmentsById[player.id] = {
           roleType: 'jester',
@@ -865,7 +894,9 @@
           subtitle:
             variant === 'sound'
               ? 'แกล้งตอบกำกวมให้เพื่อนเข้าใจผิดว่าคุณเป็น Spy!'
-              : secretItem.nameEn + ' • ' + secretItem.anime,
+              : variant === 'anime'
+                ? secretItem.nameEn + ' • ' + secretItem.genre
+                : secretItem.nameEn + ' • ' + secretItem.anime,
           roleDesc: 'เป้าหมายของคุณ: ทำตัวมีพิรุธให้เพื่อนโหวตคุณออก (ถ้าโดนโหวตออก ชนะทันที!) • ' + jRole,
           itemId: secretItem.id,
           audio:
@@ -884,9 +915,11 @@
         const cRole =
           variant === 'locations'
             ? 'บทบาทของคุณ: ' + (rolesPool[roleCursor++ % rolesPool.length] || 'ผู้เห็นเหตุการณ์')
-            : variant === 'character'
-              ? 'จุดเด่น: ' + secretItem.vibe
-              : 'ฟังเพลงพรีวิว 30 วิ แล้วคุยเปรียบเทียบฟีลลิ่งเพื่อหาว่าใครไม่ได้ฟังเพลงเดียวกัน!';
+            : variant === 'anime'
+              ? 'คำใบ้แนวเรื่อง: ' + secretItem.vibe
+              : variant === 'character'
+                ? 'จุดเด่น: ' + secretItem.vibe
+                : 'ฟังเพลงพรีวิว 30 วิ แล้วคุยเปรียบเทียบฟีลลิ่งเพื่อหาว่าใครไม่ได้ฟังเพลงเดียวกัน!';
 
         assignmentsById[player.id] = {
           roleType: 'civilian',
@@ -899,7 +932,9 @@
           subtitle:
             variant === 'sound'
               ? 'กดปุ่ม "ฟังเพลงลับ" แล้วจับพิรุธเพื่อน (กดดูชื่อเรื่องได้ถ้าไม่ชัวร์)'
-              : secretItem.nameEn + ' • ' + secretItem.anime,
+              : variant === 'anime'
+                ? secretItem.nameEn + ' • ' + secretItem.genre
+                : secretItem.nameEn + ' • ' + secretItem.anime,
           roleDesc: cRole,
           itemId: secretItem.id,
           audio:
@@ -1116,6 +1151,7 @@
 
     const variantLabels = {
       locations: '🏯 สถานที่ + บทบาท',
+      anime: '🎬 ทายชื่อเรื่องอนิเมะ',
       character: '🦸 ตัวละครอนิเมะ',
       sound: '🎧 Sound Spyfall'
     };
@@ -1617,22 +1653,32 @@
 
     const sec = reveal.secretItem;
     if (sec) {
+      const secExtra = sec.songTitle
+        ? ' — ♪ ' + sec.songTitle + ' (' + sec.artist + ')'
+        : sec.anime && sec.anime !== sec.nameEn
+          ? ' • ' + sec.anime
+          : sec.genre
+            ? ' • ' + sec.genre
+            : '';
       dom.revealSecretMain.textContent =
         (sec.icon ? sec.icon + ' ' : '') +
         (sec.nameTh || sec.nameEn) +
         (sec.nameEn && sec.nameEn !== sec.nameTh ? ' (' + sec.nameEn + ')' : '') +
-        (sec.songTitle ? ' — ♪ ' + sec.songTitle + ' (' + sec.artist + ')' : sec.anime && sec.anime !== sec.nameEn ? ' • ' + sec.anime : '');
+        secExtra;
     } else {
       dom.revealSecretMain.textContent = '-';
     }
 
     if (reveal.undercoverItem) {
       const u = reveal.undercoverItem;
+      const uExtra = u.songTitle
+        ? ' — ♪ ' + u.songTitle
+        : u.anime || u.genre
+          ? ' (' + (u.anime || u.genre) + ')'
+          : '';
       dom.revealSecretUndercover.classList.remove('hidden');
       dom.revealSecretUndercover.textContent =
-        '🎭 คำ/เพลงของ Undercover Spy: ' +
-        (u.nameTh || u.nameEn) +
-        (u.songTitle ? ' — ♪ ' + u.songTitle : ' (' + u.anime + ')');
+        '🎭 คำ/เพลงของ Undercover Spy: ' + (u.nameTh || u.nameEn) + uExtra;
     } else {
       dom.revealSecretUndercover.classList.add('hidden');
     }
