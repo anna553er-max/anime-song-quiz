@@ -351,6 +351,10 @@
     Object.keys(map).forEach(function (k) {
       map[k].classList.toggle('active', k === name);
     });
+    const spyfallEl = doc.getElementById('screen-spyfall');
+    if (spyfallEl) {
+      spyfallEl.classList.toggle('active', name === 'spyfall');
+    }
     updateFeverGlow();
   }
 
@@ -3186,6 +3190,12 @@
   }
 
   function returnToLobby() {
+    if (AniQuiz.Spyfall && typeof AniQuiz.Spyfall.isActive === 'function' && AniQuiz.Spyfall.isActive()) {
+      if (typeof AniQuiz.Spyfall.handleHomeClick === 'function') {
+        AniQuiz.Spyfall.handleHomeClick();
+        return;
+      }
+    }
     if (state.currentScreen === 'game' && state.phase !== 'ended') {
       if (!global.confirm('ออกจากแมตช์ที่กำลังเล่นอยู่กลับหน้าหลักใช่ไหม?')) {
         return;
@@ -3254,6 +3264,9 @@
       dom.volumeLabel.textContent = v + '%';
       audio.volume = state.phase === 'buzzed' ? state.volume * 0.2 : state.volume;
       writeStorage(STORAGE_KEYS.VOLUME, v);
+      if (AniQuiz.Spyfall && typeof AniQuiz.Spyfall.setVolume === 'function') {
+        AniQuiz.Spyfall.setVolume(state.volume);
+      }
     });
 
     dom.btnSfxToggle.addEventListener('click', function () {
@@ -3603,6 +3616,20 @@
       }
     }
   }
+
+  AniQuiz.App = {
+    showScreen: showScreen,
+    showToast: showToast,
+    copyTextToClipboard: copyTextToClipboard,
+    getVolume: function () {
+      return state.volume;
+    },
+    stopQuizAudio: function () {
+      clearAllTimers();
+      stopAudio();
+    },
+    refreshLobbyStats: refreshLobbyStats
+  };
 
   if (doc.readyState === 'loading') {
     doc.addEventListener('DOMContentLoaded', init);

@@ -100,17 +100,18 @@
     return '';
   }
 
-  function getTopicForRoom(roomCode) {
-    return 'anibeat/v1/rooms/' + roomCode;
+  function getTopicForRoom(roomCode, namespace) {
+    const ns = namespace && /^[a-z0-9_-]+$/i.test(namespace) ? namespace : 'rooms';
+    return 'anibeat/v1/' + ns + '/' + roomCode;
   }
 
-  function connectToBroker(brokerKey, roomCode, onMessage, onStatus) {
+  function connectToBroker(brokerKey, roomCode, onMessage, onStatus, namespace) {
     const broker = BROKERS[brokerKey];
     if (!broker) {
       return Promise.reject(new Error('ไม่พบข้อมูลเซิร์ฟเวอร์ห้องนี้'));
     }
 
-    const topic = getTopicForRoom(roomCode);
+    const topic = getTopicForRoom(roomCode, namespace);
 
     return new Promise(function (resolve, reject) {
       let settled = false;
@@ -279,12 +280,13 @@
       const brokerKey = order[i];
       const roomCode = generateRoomCode(brokerKey);
       try {
-        const conn = await connectToBroker(brokerKey, roomCode, h.onMessage, h.onStatus);
+        const conn = await connectToBroker(brokerKey, roomCode, h.onMessage, h.onStatus, h.namespace);
         session = {
           isHost: true,
           roomCode: roomCode,
           brokerKey: brokerKey,
           brokerName: conn.broker.name,
+          namespace: h.namespace || 'rooms',
           topic: conn.topic,
           client: conn.client,
           playerName: String(playerName || 'Host'),
@@ -345,7 +347,8 @@
           h.onMessage(msg);
         }
       },
-      h.onStatus
+      h.onStatus,
+      h.namespace
     );
 
     session = {
@@ -353,6 +356,7 @@
       roomCode: code,
       brokerKey: brokerKey,
       brokerName: conn.broker.name,
+      namespace: h.namespace || 'rooms',
       topic: conn.topic,
       client: conn.client,
       playerName: String(playerName || 'ผู้เล่น'),

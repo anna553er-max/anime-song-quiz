@@ -117,6 +117,20 @@
         </button>
       </section>
 
+      <section class="spyfall-banner-section">
+        <button id="btn-mode-spyfall" class="mode-card mode-card-spyfall glass-panel" type="button">
+          <div class="mode-icon mode-icon-spy">🕵️</div>
+          <div class="mode-info">
+            <span class="mode-pill mode-pill-spy">🆕 โหมดเกมแยกจากทายเพลง • Party Deduction</span>
+            <h2>Anime Spyfall (3–10 คน)</h2>
+            <p>
+              เล่นได้ทั้งส่งมือถือวน 1 เครื่อง (Pass &amp; Play) และห้องออนไลน์รหัส 6 หลัก! มี 3 แบบให้เลือก: สถานที่+บทบาทอนิเมะ, ตัวละครอนิเมะ, และ Sound Spyfall ฟังเพลง 30 วิจับ Spy พร้อมกติกา Undercover และ Jester
+            </p>
+          </div>
+          <span class="mode-arrow mode-arrow-spy">เข้าโหมด Spyfall →</span>
+        </button>
+      </section>
+
       <section class="join-challenge-card glass-panel">
         <div class="join-header">
           <h3>💌 ได้รับโค้ดคำท้าจากเพื่อนเหรอ?</h3>
@@ -618,6 +632,568 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== SCREEN 6: ANIME SPYFALL (SEPARATE MODE) ==================== -->
+    <section id="screen-spyfall" class="screen">
+      <!-- Sub-view 1: Hub -->
+      <div id="sf-view-hub" class="sf-subview">
+        <div class="sf-hero-card glass-panel">
+          <div class="sf-hero-top">
+            <div>
+              <span class="mode-pill mode-pill-spy">🕵️ โหมดเกมปาร์ตี้แยกจากทายเพลง • 3–10 คน</span>
+              <h1 class="sf-title">Anime Spyfall</h1>
+              <p class="sf-subtitle">
+                ทุกคนรู้สถานที่ / ตัวละคร / เพลงเดียวกัน... ยกเว้น <strong>Spy</strong> ที่ต้องเนียนให้รอด! ผลัดกันถามคำถามจับพิรุธแล้วโหวตกระชากหน้ากากก่อนหมดเวลา
+              </p>
+            </div>
+            <button id="sf-btn-exit-lobby" class="btn btn-ghost" type="button">← กลับทายเพลง</button>
+          </div>
+
+          <div class="sf-hub-grid">
+            <button id="sf-btn-open-pass" class="mode-card sf-entry-card glass-panel" type="button">
+              <div class="mode-icon mode-icon-pink">📱</div>
+              <div class="mode-info">
+                <span class="mode-pill">เล่นออฟไลน์ • เครื่องเดียวส่งวน</span>
+                <h2>Pass &amp; Play (3–10 คน)</h2>
+                <p>ส่งมือถือ/หน้าจอให้เพื่อนกดค้างแอบดูบทบาทลับทีละคน เหมาะกับเล่นวงเพื่อนหรือเปิดคอร์ดดิสคอร์ดคุยกัน!</p>
+              </div>
+              <span class="mode-arrow">ตั้งค่าวง Pass &amp; Play →</span>
+            </button>
+
+            <button id="sf-btn-open-online" class="mode-card mode-card-featured sf-entry-card glass-panel" type="button">
+              <div class="mode-icon mode-icon-green">🌐</div>
+              <div class="mode-info">
+                <span class="mode-pill">Real-time • แยกรหัสห้อง 6 หลัก</span>
+                <h2>Online Spyfall Room</h2>
+                <p>สร้างห้องแจกรหัส 6 หลัก ให้เพื่อนเข้าดูการ์ดบทบาทลับในจอมือถือตัวเอง พร้อมแชทสดและระบบโหวต!</p>
+              </div>
+              <span class="mode-arrow">สร้าง / เข้าห้องออนไลน์ →</span>
+            </button>
+          </div>
+
+          <div class="sf-howto-grid">
+            <div class="sf-howto-step">
+              <strong>1. กดค้างแอบดูบทบาท</strong>
+              <span>เลือกได้ 3 แบบ: สถานที่อนิเมะ, ตัวละครดัง, หรือ Sound Spyfall (ฟังพรีวิวเพลง 30 วิ!)</span>
+            </div>
+            <div class="sf-howto-step">
+              <strong>2. ผลัดกันยิงคำถาม</strong>
+              <span>มีคำถามสุ่มช่วยคิดและกระดานขีดฆ่าให้ไล่ตัดตัวเลือก ใครตอบแถแปลกๆ น่าสงสัยสุด!</span>
+            </div>
+            <div class="sf-howto-step">
+              <strong>3. โหวตจับ Spy (หรือทายพลิกเกม)</strong>
+              <span>โหวตจับ Spy หรือเปิดโหมด Undercover / ตัวป่วน Jester เพิ่มความปั่นให้วงแตก!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view 2: Pass & Play Setup -->
+      <div id="sf-view-pass-setup" class="sf-subview hidden">
+        <div class="setup-card glass-panel sf-setup-card">
+          <div class="setup-header">
+            <button id="sf-btn-pass-back" class="btn btn-ghost btn-sm" type="button">← ย้อนกลับ</button>
+            <div>
+              <span class="setup-badge">Pass &amp; Play • 1 เครื่องส่งวน</span>
+              <h2>ตั้งค่าวง Anime Spyfall</h2>
+              <p>เลือกรูปแบบเกม จำนวนผู้เล่น และเปิดบทบาทพิเศษเพื่อความฮา</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>รูปแบบของ Spyfall</label>
+            <div id="sf-pass-variant-group" class="pill-group">
+              <button type="button" class="pill-btn active" data-value="locations">🏯 สถานที่ + บทบาทอนิเมะ</button>
+              <button type="button" class="pill-btn" data-value="character">🦸 ตัวละครอนิเมะ</button>
+              <button type="button" class="pill-btn" data-value="sound">🎧 Sound Spyfall (ฟังเพลง 30 วิ)</button>
+            </div>
+          </div>
+
+          <div id="sf-pass-pack-wrap" class="form-group">
+            <label>ชุดธีม (Locations / Characters)</label>
+            <div id="sf-pass-pack-group" class="pill-group">
+              <button type="button" class="pill-btn active" data-value="all">ทุกหมวด</button>
+              <button type="button" class="pill-btn" data-value="shonen">Shonen แอ็กชัน</button>
+              <button type="button" class="pill-btn" data-value="modern">ยุคใหม่สุดฮิต</button>
+              <button type="button" class="pill-btn" data-value="fantasy">แฟนตาซี / ต่างโลก</button>
+              <button type="button" class="pill-btn" data-value="slice">ชีวิตประจำวัน / กีฬา</button>
+            </div>
+          </div>
+
+          <div id="sf-pass-sound-cat-wrap" class="form-group hidden">
+            <label>หมวดเพลง (สำหรับ Sound Spyfall)</label>
+            <div id="sf-pass-sound-cat-group" class="pill-group">
+              <button type="button" class="pill-btn active" data-value="all">ทุกหมวด</button>
+              <button type="button" class="pill-btn" data-value="modern">ยุคใหม่ 2019+</button>
+              <button type="button" class="pill-btn" data-value="shonen">ตำนาน Shonen</button>
+              <button type="button" class="pill-btn" data-value="classic">คลาสสิก &amp; มูฟวี่</button>
+            </div>
+          </div>
+
+          <div class="setup-two-col">
+            <div class="form-group">
+              <label>จำนวนสายลับ (Spy)</label>
+              <div id="sf-pass-spy-count-group" class="pill-group">
+                <button type="button" class="pill-btn active" data-value="1">1 คน</button>
+                <button type="button" class="pill-btn" data-value="2">2 คน (แนะนำ 6+ คน)</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>เวลาคุยจับพิรุธต่อรอบ</label>
+              <div id="sf-pass-duration-group" class="pill-group">
+                <button type="button" class="pill-btn" data-value="180">3 นาที</button>
+                <button type="button" class="pill-btn active" data-value="300">5 นาที</button>
+                <button type="button" class="pill-btn" data-value="480">8 นาที</button>
+                <button type="button" class="pill-btn" data-value="600">10 นาที</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sf-toggle-grid">
+            <label class="sf-toggle-card">
+              <input id="sf-pass-undercover" type="checkbox" />
+              <div>
+                <strong>🎭 โหมด Undercover (สวมรอยไม่รู้ตัว)</strong>
+                <small>Spy จะได้คำ/สถานที่/เพลงที่ "คล้ายกันแต่ไม่ตรง" แทนการได้การ์ดว่าง เพื่อความมึนขั้นสุด!</small>
+              </div>
+            </label>
+            <label class="sf-toggle-card">
+              <input id="sf-pass-jester" type="checkbox" />
+              <div>
+                <strong>🃏 เพิ่มบทบาท Jester (ตัวป่วน 4+ คน)</strong>
+                <small>Jester รู้คำตอบจริง แต่ต้องแกล้งทำตัวมีพิรุธให้เพื่อนโหวตออก — ถ้าโดนโหวตออก ชนะทันที!</small>
+              </div>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label>จำนวนผู้เล่น (3–10 คน)</label>
+            <div id="sf-pass-count-group" class="pill-group">
+              <button type="button" class="pill-btn" data-value="3">3 คน</button>
+              <button type="button" class="pill-btn active" data-value="4">4 คน</button>
+              <button type="button" class="pill-btn" data-value="5">5 คน</button>
+              <button type="button" class="pill-btn" data-value="6">6 คน</button>
+              <button type="button" class="pill-btn" data-value="7">7 คน</button>
+              <button type="button" class="pill-btn" data-value="8">8 คน</button>
+              <button type="button" class="pill-btn" data-value="9">9 คน</button>
+              <button type="button" class="pill-btn" data-value="10">10 คน</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>รายชื่อผู้เล่น</label>
+            <div id="sf-pass-player-inputs" class="sf-player-inputs-grid"></div>
+          </div>
+
+          <p id="sf-pass-error" class="error-text hidden"></p>
+
+          <div class="setup-footer">
+            <button id="sf-btn-pass-start" class="btn btn-primary btn-lg" type="button">
+              แจกการ์ดลับเลย! 🕵️
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view 3: Pass & Play Secret Deal -->
+      <div id="sf-view-pass-deal" class="sf-subview hidden">
+        <div class="sf-deal-shell glass-panel">
+          <div class="sf-deal-header">
+            <span id="sf-deal-progress" class="mode-pill">ผู้เล่นคนที่ 1 / 4</span>
+            <h2 class="sf-deal-target">ส่งเครื่องให้: <span id="sf-deal-player-name">ผู้เล่น 1</span></h2>
+            <p class="sf-deal-warning">⚠️ ให้แน่ใจว่าคนอื่นไม่ได้แอบมองหน้าจออยู่!</p>
+          </div>
+
+          <div id="sf-deal-card" class="sf-deal-card" tabindex="0">
+            <div id="sf-deal-cover" class="sf-deal-cover">
+              <div class="sf-deal-lock-icon">🔒</div>
+              <strong id="sf-deal-cover-hint">กดค้างที่การ์ดนี้เพื่อแอบดูบทบาท</strong>
+              <small>ปล่อยนิ้วแล้วการ์ดจะซ่อนกลับทันที (หรือใช้ปุ่มสลับด้านล่างสำหรับ Sound Spyfall)</small>
+            </div>
+
+            <div id="sf-deal-reveal" class="sf-deal-reveal hidden">
+              <span id="sf-deal-role-badge" class="sf-role-badge">🛡️ ชาวบ้าน</span>
+              <h3 id="sf-deal-title" class="sf-secret-title">-</h3>
+              <p id="sf-deal-subtitle" class="sf-secret-sub">-</p>
+              <p id="sf-deal-role-desc" class="sf-secret-desc">-</p>
+
+              <div id="sf-deal-audio-box" class="sf-audio-player hidden">
+                <div class="sf-audio-controls">
+                  <button id="sf-btn-deal-audio-play" class="btn btn-cyan btn-sm" type="button">▶ ฟังเพลงลับ (30 วิ)</button>
+                  <button id="sf-btn-deal-title-peek" class="btn btn-ghost btn-sm" type="button">👁️ ดูชื่อเรื่อง</button>
+                </div>
+                <div class="sf-audio-track">
+                  <div class="sf-audio-bar-bg">
+                    <div id="sf-deal-audio-progress" class="sf-audio-bar-fill"></div>
+                  </div>
+                  <span id="sf-deal-audio-time" class="mono-num">0:00 / 0:30</span>
+                </div>
+                <p id="sf-deal-song-hint" class="sf-song-hint hidden"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="sf-deal-actions">
+            <button id="sf-btn-deal-toggle" class="btn btn-ghost" type="button">👁️ กดเปิด/ซ่อนบทบาท</button>
+            <button id="sf-btn-deal-next" class="btn btn-primary btn-lg" type="button" disabled>
+              จำได้แล้ว ส่งคนถัดไป →
+            </button>
+          </div>
+          <button id="sf-btn-deal-cancel" class="btn btn-ghost btn-sm" type="button">ยกเลิกและกลับตั้งค่า</button>
+        </div>
+      </div>
+
+      <!-- Sub-view 4: Online Entry -->
+      <div id="sf-view-online-entry" class="sf-subview hidden">
+        <div class="setup-card glass-panel">
+          <div class="setup-header">
+            <button id="sf-btn-online-entry-back" class="btn btn-ghost btn-sm" type="button">← ย้อนกลับ</button>
+            <div>
+              <span class="setup-badge online-badge">Online Spyfall • 3–10 คน</span>
+              <h2>สร้างห้อง หรือ กรอกรหัสเข้าวงเพื่อน</h2>
+              <p>ต่างคนต่างเปิดจอตัวเอง ไม่ต้องส่งมือถือวน — ระบบแจกการ์ดลับให้แต่ละคนอัตโนมัติ!</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="sf-input-online-name">ชื่อของคุณในวง Spyfall</label>
+            <input id="sf-input-online-name" type="text" maxlength="16" placeholder="ใส่ชื่อเล่นของคุณ เช่น Anya" />
+          </div>
+
+          <div class="online-entry-grid">
+            <div class="online-entry-box">
+              <h3>👑 สร้างห้อง Spyfall ใหม่</h3>
+              <p>เป็นหัวหน้าห้อง (Host) เพื่อปรับกติกา เลือกรูปแบบเกม และกดเริ่มรอบ</p>
+              <button id="sf-btn-online-create" class="btn btn-primary btn-lg" type="button">สร้างห้องออนไลน์!</button>
+            </div>
+
+            <div class="online-entry-box">
+              <h3>🚪 เข้าร่วมห้องเพื่อน</h3>
+              <p>ใส่รหัสห้อง 6 หลักที่ได้รับจากหัวหน้าห้อง Spyfall</p>
+              <div class="online-join-row">
+                <input id="sf-input-online-code" type="text" maxlength="8" placeholder="เช่น E8K4P2" autocomplete="off" />
+                <button id="sf-btn-online-join" class="btn btn-cyan" type="button">เข้าห้อง</button>
+              </div>
+            </div>
+          </div>
+
+          <p id="sf-online-entry-error" class="error-text hidden"></p>
+        </div>
+      </div>
+
+      <!-- Sub-view 5: Online Lobby -->
+      <div id="sf-view-online-lobby" class="sf-subview hidden">
+        <div class="online-room-card glass-panel">
+          <div class="online-room-header">
+            <div>
+              <span class="setup-badge online-badge">🕵️ ห้อง Spyfall ออนไลน์</span>
+              <div class="online-code-row">
+                <span>รหัสห้อง:</span>
+                <strong id="sf-online-room-code" class="room-code-big mono-num">------</strong>
+                <span id="sf-online-broker-badge" class="broker-badge">เชื่อมต่อแล้ว</span>
+              </div>
+            </div>
+            <div class="online-header-actions">
+              <button id="sf-btn-online-copy-code" class="btn btn-cyan btn-sm" type="button">คัดลอกรหัส</button>
+              <button id="sf-btn-online-copy-link" class="btn btn-gold btn-sm" type="button">คัดลอกลิงก์ชวน</button>
+              <button id="sf-btn-online-leave" class="btn btn-ghost btn-sm" type="button">ออกจากห้อง</button>
+            </div>
+          </div>
+
+          <div class="online-room-body">
+            <div class="online-players-panel">
+              <div class="panel-title-row">
+                <h3>👥 ผู้เล่นในห้อง (<span id="sf-online-player-count">1</span>/10)</h3>
+                <small>แนะนำ 3–10 คน</small>
+              </div>
+              <div id="sf-online-players-list" class="online-players-list"></div>
+
+              <div class="online-chat-box">
+                <div class="panel-title-row">
+                  <h4>💬 แชทในล็อบบี้</h4>
+                </div>
+                <div id="sf-online-lobby-chat" class="online-chat-messages"></div>
+                <div id="sf-online-lobby-emoji-bar" class="emoji-quick-bar">
+                  <button type="button" class="emoji-btn" data-emoji="👋 พร้อมแล้ว!">👋 พร้อมแล้ว!</button>
+                  <button type="button" class="emoji-btn" data-emoji="🕵️ ฉันไม่ใช่ Spy นะ!">🕵️ ไม่ใช่ Spy</button>
+                  <button type="button" class="emoji-btn" data-emoji="🎧 เล่น Sound Spyfall กัน!">🎧 Sound Spyfall</button>
+                  <button type="button" class="emoji-btn" data-emoji="😈 เปิด Undercover เลย!">😈 Undercover</button>
+                </div>
+                <div class="online-chat-input-row">
+                  <input id="sf-input-online-lobby-chat" type="text" maxlength="100" placeholder="พิมพ์ข้อความคุยกับเพื่อน..." />
+                  <button id="sf-btn-online-lobby-chat-send" class="btn btn-cyan btn-sm" type="button">ส่ง</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="sf-online-settings-panel" class="online-settings-panel">
+              <h3>⚙️ ตั้งค่าวง Spyfall</h3>
+              <p id="sf-online-host-hint" class="online-host-hint">คุณเป็นหัวหน้าห้อง — ปรับกติกาได้เลย</p>
+
+              <div class="form-group">
+                <label>รูปแบบเกม</label>
+                <div id="sf-online-variant-group" class="pill-group">
+                  <button type="button" class="pill-btn active" data-value="locations">🏯 สถานที่+บทบาท</button>
+                  <button type="button" class="pill-btn" data-value="character">🦸 ตัวละคร</button>
+                  <button type="button" class="pill-btn" data-value="sound">🎧 Sound Spyfall</button>
+                </div>
+              </div>
+
+              <div id="sf-online-pack-wrap" class="form-group">
+                <label>ชุดธีม</label>
+                <div id="sf-online-pack-group" class="pill-group">
+                  <button type="button" class="pill-btn active" data-value="all">ทุกหมวด</button>
+                  <button type="button" class="pill-btn" data-value="shonen">Shonen</button>
+                  <button type="button" class="pill-btn" data-value="modern">ยุคใหม่</button>
+                  <button type="button" class="pill-btn" data-value="fantasy">แฟนตาซี</button>
+                  <button type="button" class="pill-btn" data-value="slice">ชิลๆ / กีฬา</button>
+                </div>
+              </div>
+
+              <div id="sf-online-sound-cat-wrap" class="form-group hidden">
+                <label>หมวดเพลง Sound Spyfall</label>
+                <div id="sf-online-sound-cat-group" class="pill-group">
+                  <button type="button" class="pill-btn active" data-value="all">ทุกหมวด</button>
+                  <button type="button" class="pill-btn" data-value="modern">ยุคใหม่ 2019+</button>
+                  <button type="button" class="pill-btn" data-value="shonen">Shonen</button>
+                  <button type="button" class="pill-btn" data-value="classic">คลาสสิก</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>จำนวน Spy / เวลาต่อรอบ</label>
+                <div class="sf-inline-groups">
+                  <div id="sf-online-spy-count-group" class="pill-group">
+                    <button type="button" class="pill-btn active" data-value="1">1 Spy</button>
+                    <button type="button" class="pill-btn" data-value="2">2 Spy</button>
+                  </div>
+                  <div id="sf-online-duration-group" class="pill-group">
+                    <button type="button" class="pill-btn" data-value="180">3 นาที</button>
+                    <button type="button" class="pill-btn active" data-value="300">5 นาที</button>
+                    <button type="button" class="pill-btn" data-value="480">8 นาที</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sf-toggle-grid sf-toggle-compact">
+                <label class="sf-toggle-card">
+                  <input id="sf-online-undercover" type="checkbox" />
+                  <div>
+                    <strong>🎭 โหมด Undercover</strong>
+                    <small>Spy ได้คำ/เพลงที่คล้ายกันโดยไม่รู้ตัว</small>
+                  </div>
+                </label>
+                <label class="sf-toggle-card">
+                  <input id="sf-online-jester" type="checkbox" />
+                  <div>
+                    <strong>🃏 เพิ่มบทบาท Jester (4+ คน)</strong>
+                    <small>ตัวป่วนชนะทันทีถ้าโดนโหวตออก</small>
+                  </div>
+                </label>
+              </div>
+
+              <div class="online-start-area">
+                <button id="sf-btn-online-start" class="btn btn-primary btn-lg" type="button">
+                  เริ่มรอบ Spyfall เลย! 🕵️
+                </button>
+                <div id="sf-online-guest-wait" class="online-guest-wait hidden">
+                  ⏳ รอหัวหน้าห้องกดเริ่มเกม (ต้องมีอย่างน้อย 3 คน)...
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view 6: Loading Sound Spyfall -->
+      <div id="sf-view-loading" class="sf-subview hidden">
+        <div class="sf-loading-card glass-panel">
+          <div class="spinner"></div>
+          <h3 id="sf-loading-text">กำลังสุ่มและโหลดพรีวิวเพลง 30 วินาทีสำหรับทุกคน...</h3>
+          <button id="sf-btn-loading-cancel" class="btn btn-ghost btn-sm" type="button">ยกเลิก</button>
+        </div>
+      </div>
+
+      <!-- Sub-view 7: Active Play & Discussion -->
+      <div id="sf-view-play" class="sf-subview hidden">
+        <header class="sf-hud-bar glass-panel">
+          <div class="sf-hud-left">
+            <span id="sf-play-variant-badge" class="mode-pill mode-pill-spy">🏯 สถานที่ + บทบาท</span>
+            <span id="sf-play-rules-badges" class="sf-rules-badges">1 Spy</span>
+          </div>
+
+          <div class="sf-hud-center">
+            <span class="sf-timer-label">เวลาที่เหลือ</span>
+            <strong id="sf-timer-display" class="sf-timer-pill mono-num">05:00</strong>
+            <button id="sf-btn-timer-toggle" class="icon-btn" type="button" title="พัก/เดินเวลา">⏸️ พักเวลา</button>
+          </div>
+
+          <div class="sf-hud-right">
+            <span class="sf-first-label">🎙️ เริ่มถามก่อน:</span>
+            <strong id="sf-first-speaker-text">-</strong>
+          </div>
+        </header>
+
+        <div class="sf-play-layout">
+          <div class="sf-play-main-col">
+            <!-- Secret Role Card Panel -->
+            <section id="sf-play-secret-panel" class="sf-panel glass-panel">
+              <div class="sf-panel-head">
+                <h3>🔐 ข้อมูลลับของคุณ</h3>
+                <div class="sf-secret-controls">
+                  <button id="sf-btn-my-role-peek" class="btn btn-cyan btn-sm" type="button">👁️ กดค้างเพื่อแอบดู</button>
+                </div>
+              </div>
+
+              <div id="sf-pass-repeek-box" class="sf-pass-repeek-box hidden">
+                <label for="sf-repeek-select">ลืมบทบาท? เลือกชื่อแล้วกดค้าง:</label>
+                <div class="sf-repeek-row">
+                  <select id="sf-repeek-select"></select>
+                  <button id="sf-btn-pass-repeek" class="btn btn-cyan btn-sm" type="button">👁️ กดค้างแอบดู</button>
+                </div>
+              </div>
+
+              <div id="sf-my-role-placeholder" class="sf-role-placeholder">
+                <span>🔒 ซ่อนอยู่เพื่อความปลอดภัย — กดปุ่ม <strong>แอบดู</strong> ค้างไว้เมื่อต้องการเช็กบทบาท</span>
+              </div>
+
+              <div id="sf-my-role-content" class="sf-my-role-content hidden">
+                <span id="sf-my-role-badge" class="sf-role-badge">🛡️ ชาวบ้าน</span>
+                <h4 id="sf-my-role-title" class="sf-secret-title">-</h4>
+                <p id="sf-my-role-subtitle" class="sf-secret-sub">-</p>
+                <p id="sf-my-role-desc" class="sf-secret-desc">-</p>
+
+                <div id="sf-play-audio-box" class="sf-audio-player hidden">
+                  <div class="sf-audio-controls">
+                    <button id="sf-btn-play-audio" class="btn btn-cyan btn-sm" type="button">▶ ฟังเพลงของคุณ (ใส่หูฟังนะ!)</button>
+                    <button id="sf-btn-play-title-peek" class="btn btn-ghost btn-sm" type="button">👁️ ดูชื่อเรื่อง</button>
+                  </div>
+                  <div class="sf-audio-track">
+                    <div class="sf-audio-bar-bg">
+                      <div id="sf-play-audio-progress" class="sf-audio-bar-fill"></div>
+                    </div>
+                    <span id="sf-play-audio-time" class="mono-num">0:00 / 0:30</span>
+                  </div>
+                  <p id="sf-play-song-hint" class="sf-song-hint hidden"></p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Action Buttons -->
+            <div class="sf-action-bar">
+              <button id="sf-btn-start-vote" class="btn btn-primary btn-lg" type="button">🚨 เปิดโหวตจับ Spy!</button>
+              <button id="sf-btn-open-spy-guess" class="btn btn-gold" type="button">🎯 Spy ขอทายคำตอบพลิกชนะ!</button>
+              <button id="sf-btn-end-round-now" class="btn btn-ghost" type="button">จบและเฉลยรอบนี้</button>
+            </div>
+
+            <!-- Question Prompt Card -->
+            <section id="sf-prompt-box" class="sf-prompt-card glass-panel">
+              <div class="sf-panel-head">
+                <h3>🃏 การ์ดคำถามช่วยคุย</h3>
+                <div class="sf-prompt-actions">
+                  <button id="sf-btn-share-prompt" class="btn btn-cyan btn-sm hidden" type="button">ส่งคำถามลงแชท</button>
+                  <button id="sf-btn-next-prompt" class="btn btn-ghost btn-sm" type="button">🎲 สุ่มคำถามใหม่</button>
+                </div>
+              </div>
+              <p id="sf-prompt-text" class="sf-prompt-text">-</p>
+            </section>
+
+            <!-- Interactive Scratchpad -->
+            <section id="sf-scratchpad-section" class="sf-panel glass-panel">
+              <div class="sf-panel-head">
+                <div>
+                  <h3 id="sf-scratchpad-title">📝 กระดานตัดตัวเลือก (คลิกเพื่อขีดฆ่า)</h3>
+                  <small>ช่วยจำว่าอะไรไม่ใช่คำตอบ — ขีดฆ่าได้อิสระเฉพาะหน้าจอคุณ</small>
+                </div>
+                <button id="sf-btn-scratchpad-reset" class="btn btn-ghost btn-sm" type="button">ล้างรอยขีด</button>
+              </div>
+              <div id="sf-scratchpad-grid" class="sf-scratchpad-grid"></div>
+            </section>
+          </div>
+
+          <!-- Online In-Game Chat Side Column -->
+          <aside id="sf-play-chat-section" class="sf-panel glass-panel sf-chat-col hidden">
+            <div class="sf-panel-head">
+              <h3>💬 แชทถาม-ตอบในรอบนี้</h3>
+            </div>
+            <div id="sf-play-chat-log" class="online-chat-messages sf-play-chat-log"></div>
+            <div id="sf-play-emoji-bar" class="emoji-quick-bar">
+              <button type="button" class="emoji-btn" data-emoji="🤔 น่าสงสัยมาก!">🤔 น่าสงสัย</button>
+              <button type="button" class="emoji-btn" data-emoji="🚨 โหวตกันเลยไหม?">🚨 โหวตไหม</button>
+              <button type="button" class="emoji-btn" data-emoji="😂 ตอบโคตรแถ!">😂 ตอบแถ</button>
+              <button type="button" class="emoji-btn" data-emoji="😇 ฉันบริสุทธิ์!">😇 บริสุทธิ์</button>
+            </div>
+            <div class="online-chat-input-row">
+              <input id="sf-input-play-chat" type="text" maxlength="140" placeholder="พิมพ์คำถามหรือตอบเพื่อน..." />
+              <button id="sf-btn-play-chat-send" class="btn btn-cyan btn-sm" type="button">ส่ง</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Sub-view 8: Voting & Spy Last-Chance Guess -->
+      <div id="sf-view-vote" class="sf-subview hidden">
+        <div id="sf-vote-panel" class="sf-vote-card glass-panel">
+          <span class="mode-pill mode-pill-spy">🚨 EMERGENCY VOTE</span>
+          <h2 id="sf-vote-title">โหวตชี้ตัว Spy ประจำวง!</h2>
+          <p id="sf-vote-subtitle" class="sf-vote-sub">ช่วยกันเลือกว่าใครดูน่าสงสัยที่สุดในรอบนี้</p>
+          <p id="sf-vote-progress" class="sf-vote-progress mono-num"></p>
+
+          <div id="sf-vote-suspects-grid" class="sf-vote-grid"></div>
+
+          <div class="sf-vote-actions">
+            <button id="sf-btn-confirm-vote" class="btn btn-primary btn-lg" type="button" disabled>ยืนยันผลโหวต!</button>
+            <button id="sf-btn-host-finalize-vote" class="btn btn-gold hidden" type="button">หัวหน้าห้องปิดโหวตเลย</button>
+            <button id="sf-btn-cancel-vote" class="btn btn-ghost" type="button">กลับไปคุยต่อ</button>
+          </div>
+        </div>
+
+        <div id="sf-spy-guess-panel" class="sf-vote-card glass-panel hidden">
+          <span class="mode-pill mode-pill-spy">🎯 SPY LAST CHANCE</span>
+          <h2 id="sf-spy-guess-title">โอกาสสุดท้ายของ Spy!</h2>
+          <p id="sf-spy-guess-subtitle" class="sf-vote-sub">เลือกคำตอบที่แท้จริงให้ถูกเพื่อพลิกกลับมาชนะทั้งทีม!</p>
+
+          <div id="sf-spy-guess-grid" class="sf-vote-grid sf-guess-grid"></div>
+
+          <div class="sf-vote-actions">
+            <button id="sf-btn-confirm-spy-guess" class="btn btn-gold btn-lg" type="button" disabled>ยืนยันคำทาย!</button>
+            <button id="sf-btn-skip-spy-guess" class="btn btn-ghost" type="button">ยอมแพ้ / ข้าม</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view 9: Round Reveal & Results -->
+      <div id="sf-view-reveal" class="sf-subview hidden">
+        <div class="sf-reveal-card glass-panel">
+          <div id="sf-reveal-banner" class="sf-reveal-banner">
+            <div id="sf-reveal-icon" class="sf-reveal-icon">🏆</div>
+            <h2 id="sf-reveal-headline">ชาวบ้านชนะ!</h2>
+            <p id="sf-reveal-reason">จับตัว Spy ได้สำเร็จ</p>
+          </div>
+
+          <div id="sf-reveal-secret-box" class="sf-reveal-secret-box">
+            <span class="reveal-badge">คำตอบที่แท้จริงในรอบนี้</span>
+            <h3 id="sf-reveal-secret-main">-</h3>
+            <p id="sf-reveal-secret-undercover" class="sf-reveal-undercover hidden"></p>
+            <div id="sf-reveal-audio-box" class="sf-audio-player sf-reveal-audio-box hidden">
+              <button id="sf-btn-reveal-audio-play" class="btn btn-cyan btn-sm" type="button">▶ ฟังเพลงเฉลย (30 วิ)</button>
+            </div>
+          </div>
+
+          <div class="sf-reveal-roster-wrap">
+            <h3>🎭 เฉลยบทบาท &amp; คะแนนชนะสะสม</h3>
+            <div id="sf-reveal-players-list" class="sf-reveal-players-list"></div>
+          </div>
+
+          <div class="results-actions">
+            <button id="sf-btn-play-next-round" class="btn btn-primary btn-lg" type="button">เล่นรอบต่อไป ↻</button>
+            <button id="sf-btn-back-setup" class="btn btn-cyan" type="button">ปรับกติกา / สมาชิก</button>
+            <button id="sf-btn-reveal-home" class="btn btn-ghost" type="button">กลับหน้าหลักทายเพลง</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
@@ -640,5 +1216,7 @@
   <script src="api.js"></script>
   <script src="online.js"></script>
   <script src="game.js"></script>
+  <script src="spyfall-data.js"></script>
+  <script src="spyfall.js"></script>
 </body>
 </html>
