@@ -858,7 +858,7 @@
 
           <div class="form-group">
             <label for="sf-input-online-name">ชื่อของคุณในวง Spyfall</label>
-            <input id="sf-input-online-name" type="text" maxlength="16" placeholder="ใส่ชื่อเล่นของคุณ เช่น Anya" />
+            <input id="sf-input-online-name" class="text-input" type="text" maxlength="16" placeholder="ใส่ชื่อเล่นของคุณ เช่น Anya" />
           </div>
 
           <div class="online-entry-grid">
@@ -870,9 +870,9 @@
 
             <div class="online-entry-box">
               <h3>🚪 เข้าร่วมห้องเพื่อน</h3>
-              <p>ใส่รหัสห้อง 6 หลักที่ได้รับจากหัวหน้าห้อง Spyfall</p>
+              <p>ใส่รหัสห้อง 6 หลัก หรือวางลิงก์ห้องที่ได้รับจากหัวหน้าห้อง Spyfall</p>
               <div class="online-join-row">
-                <input id="sf-input-online-code" type="text" maxlength="8" placeholder="เช่น E8K4P2" autocomplete="off" />
+                <input id="sf-input-online-code" class="text-input mono-num" type="text" maxlength="80" placeholder="เช่น E8K4P2" autocomplete="off" />
                 <button id="sf-btn-online-join" class="btn btn-cyan" type="button">เข้าห้อง</button>
               </div>
             </div>
@@ -921,7 +921,7 @@
                   <button type="button" class="emoji-btn" data-emoji="😈 เปิด Undercover เลย!">😈 Undercover</button>
                 </div>
                 <div class="online-chat-input-row">
-                  <input id="sf-input-online-lobby-chat" type="text" maxlength="100" placeholder="พิมพ์ข้อความคุยกับเพื่อน..." />
+                  <input id="sf-input-online-lobby-chat" class="text-input" type="text" maxlength="100" placeholder="พิมพ์ข้อความคุยกับเพื่อน..." />
                   <button id="sf-btn-online-lobby-chat-send" class="btn btn-cyan btn-sm" type="button">ส่ง</button>
                 </div>
               </div>
@@ -1042,20 +1042,20 @@
               <div class="sf-panel-head">
                 <h3>🔐 ข้อมูลลับของคุณ</h3>
                 <div class="sf-secret-controls">
-                  <button id="sf-btn-my-role-peek" class="btn btn-cyan btn-sm" type="button">👁️ กดค้างเพื่อแอบดู</button>
+                  <button id="sf-btn-my-role-peek" class="btn btn-cyan btn-sm" type="button">👁️ เปิดดูบทบาทของฉัน</button>
                 </div>
               </div>
 
               <div id="sf-pass-repeek-box" class="sf-pass-repeek-box hidden">
-                <label for="sf-repeek-select">ลืมบทบาท? เลือกชื่อแล้วกดค้าง:</label>
+                <label for="sf-repeek-select">ลืมบทบาท? เลือกชื่อแล้วกดเปิดดู:</label>
                 <div class="sf-repeek-row">
                   <select id="sf-repeek-select"></select>
-                  <button id="sf-btn-pass-repeek" class="btn btn-cyan btn-sm" type="button">👁️ กดค้างแอบดู</button>
+                  <button id="sf-btn-pass-repeek" class="btn btn-cyan btn-sm" type="button">👁️ เปิดดูบทบาท</button>
                 </div>
               </div>
 
               <div id="sf-my-role-placeholder" class="sf-role-placeholder">
-                <span>🔒 ซ่อนอยู่เพื่อความปลอดภัย — กดปุ่ม <strong>แอบดู</strong> ค้างไว้เมื่อต้องการเช็กบทบาท</span>
+                <span>🔒 ซ่อนอยู่เพื่อความปลอดภัย — กดปุ่ม <strong>เปิดดูบทบาท</strong> เมื่อต้องการเช็กบทบาท</span>
               </div>
 
               <div id="sf-my-role-content" class="sf-my-role-content hidden">
@@ -1125,7 +1125,7 @@
               <button type="button" class="emoji-btn" data-emoji="😇 ฉันบริสุทธิ์!">😇 บริสุทธิ์</button>
             </div>
             <div class="online-chat-input-row">
-              <input id="sf-input-play-chat" type="text" maxlength="140" placeholder="พิมพ์คำถามหรือตอบเพื่อน..." />
+              <input id="sf-input-play-chat" class="text-input" type="text" maxlength="140" placeholder="พิมพ์คำถามหรือตอบเพื่อน..." />
               <button id="sf-btn-play-chat-send" class="btn btn-cyan btn-sm" type="button">ส่ง</button>
             </div>
           </aside>
@@ -1185,6 +1185,10 @@
             <h3>🎭 เฉลยบทบาท &amp; คะแนนชนะสะสม</h3>
             <div id="sf-reveal-players-list" class="sf-reveal-players-list"></div>
           </div>
+
+          <p id="sf-reveal-guest-wait" class="online-guest-wait hidden">
+            ⏳ รอหัวหน้าห้องเริ่มรอบต่อไปหรือพากลับล็อบบี้...
+          </p>
 
           <div class="results-actions">
             <button id="sf-btn-play-next-round" class="btn btn-primary btn-lg" type="button">เล่นรอบต่อไป ↻</button>

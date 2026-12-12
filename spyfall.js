@@ -183,6 +183,7 @@
     revealAudioBox: el('sf-reveal-audio-box'),
     btnRevealAudioPlay: el('sf-btn-reveal-audio-play'),
     revealPlayersList: el('sf-reveal-players-list'),
+    revealGuestWait: el('sf-reveal-guest-wait'),
     btnPlayNextRound: el('sf-btn-play-next-round'),
     btnBackSetup: el('sf-btn-back-setup'),
     btnRevealHome: el('sf-btn-reveal-home')
@@ -304,6 +305,16 @@
     }
   }
 
+  function playSfx(name, arg) {
+    if (SFX && typeof SFX[name] === 'function') {
+      try {
+        SFX[name](arg);
+      } catch (_err) {
+        // ignore audio errors
+      }
+    }
+  }
+
   function toast(msg) {
     if (AniQuiz.App && typeof AniQuiz.App.showToast === 'function') {
       AniQuiz.App.showToast(msg);
@@ -342,7 +353,7 @@
     groupEl.addEventListener('click', function (e) {
       const btn = e.target.closest('.pill-btn');
       if (!btn || btn.disabled) return;
-      SFX.playClick();
+      playSfx('playClick');
       const val = btn.dataset.value;
       setPillGroupValue(groupEl, val, false);
       onPick(val);
@@ -359,6 +370,10 @@
       // ignore
     }
     sf.audioTarget = null;
+    if (dom.dealAudioProgress) dom.dealAudioProgress.style.width = '0%';
+    if (dom.dealAudioTime) dom.dealAudioTime.textContent = '0:00 / 0:30';
+    if (dom.playAudioProgress) dom.playAudioProgress.style.width = '0%';
+    if (dom.playAudioTime) dom.playAudioTime.textContent = '0:00 / 0:30';
     updateAudioButtonsUi();
   }
 
@@ -392,7 +407,7 @@
       toast('ไม่พบลิงก์พรีวิวเพลงสำหรับบทบาทนี้');
       return;
     }
-    SFX.playClick();
+    playSfx('playClick');
     if (sf.audioTarget === target && !sfAudio.paused && sfAudio.getAttribute('src') === previewUrl) {
       sfAudio.pause();
       updateAudioButtonsUi();
@@ -438,9 +453,18 @@
     updateAudioButtonsUi();
   });
 
+  sfAudio.addEventListener('error', function () {
+    if (!sfAudio.getAttribute('src')) return;
+    updateAudioButtonsUi();
+    toast('โหลดเสียงพรีวิวไม่สำเร็จ ลองกดฟังใหม่อีกครั้งนะ');
+  });
+
   function showSubview(name) {
     sf.subview = name;
     stopSfAudio();
+    if (dom.btnLoadingCancel) {
+      dom.btnLoadingCancel.classList.toggle('hidden', sf.mode === 'online' && !sf.online.isHost);
+    }
     const map = {
       hub: dom.viewHub,
       'pass-setup': dom.viewPassSetup,
@@ -455,6 +479,13 @@
     Object.keys(map).forEach(function (k) {
       if (map[k]) map[k].classList.toggle('hidden', k !== name);
     });
+    if (sf.active && typeof global.scrollTo === 'function') {
+      try {
+        global.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (_err) {
+        global.scrollTo(0, 0);
+      }
+    }
   }
 
   function updateSoundCategoryLabels() {
@@ -510,16 +541,29 @@
       dom.btnOnlineStart.classList.toggle('hidden', !sf.online.isHost);
       dom.onlineGuestWait.classList.toggle('hidden', sf.online.isHost);
     } else {
+      const canTwoSpies = sf.settings.playerCount >= 5;
+      const canJester = sf.settings.playerCount >= 4;
+      if (!canTwoSpies && sf.settings.spyCount > 1) {
+        sf.settings.spyCount = 1;
+      }
+      if (!canJester && sf.settings.jester) {
+        sf.settings.jester = false;
+      }
       setPillGroupValue(dom.passVariantGroup, sf.settings.variant, false);
       setPillGroupValue(dom.passPackGroup, sf.settings.pack, false);
       setPillGroupValue(dom.passSoundCatGroup, sf.settings.soundCategory, false);
       setPillGroupValue(dom.passSpyCountGroup, sf.settings.spyCount, false);
+      const twoSpyBtn = dom.passSpyCountGroup
+        ? dom.passSpyCountGroup.querySelector('[data-value="2"]')
+        : null;
+      if (twoSpyBtn) twoSpyBtn.disabled = !canTwoSpies;
       setPillGroupValue(dom.passDurationGroup, sf.settings.durationSec, false);
       setPillGroupValue(dom.passCountGroup, sf.settings.playerCount, false);
       dom.passPackWrap.classList.toggle('hidden', isSound);
       dom.passSoundCatWrap.classList.toggle('hidden', !isSound);
       dom.passUndercover.checked = Boolean(sf.settings.undercover);
       dom.passJester.checked = Boolean(sf.settings.jester);
+      dom.passJester.disabled = !canJester;
     }
   }
 
@@ -932,7 +976,7 @@
         escapeHtml(item.nameEn) +
         '</small></span>';
       chip.addEventListener('click', function () {
-        SFX.playClick();
+        playSfx('playClick');
         if (sf.round.eliminatedSet.has(item.id)) {
           sf.round.eliminatedSet.delete(item.id);
           chip.classList.remove('is-eliminated');
@@ -993,11 +1037,14 @@
       };
       dom.btnDealTitlePeek.onclick = function (e) {
         e.stopPropagation();
-        SFX.playClick();
+        playSfx('playClick');
         sf.dealTitleVisible = !sf.dealTitleVisible;
         dom.dealSongHint.classList.toggle('hidden', !sf.dealTitleVisible);
         dom.btnDealTitlePeek.textContent = sf.dealTitleVisible ? '🙈 ซ่อนชื่อเรื่อง' : '👁️ ดูชื่อเรื่อง';
       };
+    } else {
+      dom.btnDealAudioPlay.onclick = null;
+      dom.btnDealTitlePeek.onclick = null;
     }
 
     dom.btnDealNext.disabled = true;
@@ -1091,12 +1138,9 @@
 
     // Secret role panel differs between Pass & Play (re-peek selector) and Online Room (my role)
     const isOnline = sf.mode === 'online';
+    const isUndercover = Boolean(sf.round.settings && sf.round.settings.undercover);
     dom.btnMyRolePeek.classList.toggle('hidden', !isOnline);
     dom.passRepeekBox.classList.toggle('hidden', isOnline);
-    dom.btnMyRolePeek.textContent =
-      sf.round.variant === 'sound' ? '🎧 กดเปิด/ซ่อนการ์ดเพลง' : '👁️ กดค้างเพื่อแอบดู';
-    dom.btnPassRepeek.textContent =
-      sf.round.variant === 'sound' ? '🎧 กดเปิด/ซ่อน' : '👁️ กดค้างแอบดู';
     dom.btnSharePrompt.classList.toggle('hidden', !isOnline);
     dom.playChatSection.classList.toggle('hidden', !isOnline);
 
@@ -1108,20 +1152,17 @@
         opt.textContent = p.name;
         dom.repeekSelect.appendChild(opt);
       });
+      dom.btnOpenSpyGuess.classList.toggle('hidden', isUndercover);
+      dom.btnEndRoundNow.classList.remove('hidden');
+      dom.btnTimerToggle.classList.remove('hidden');
     } else {
       const myAssign = sf.round.assignmentsById[sf.online.myId];
       const canVoluntaryGuess =
-        myAssign && myAssign.roleType === 'spy' && !myAssign.isUndercover;
+        !isUndercover && Boolean(myAssign && myAssign.roleType === 'spy' && !myAssign.isUndercover);
       dom.btnOpenSpyGuess.classList.toggle('hidden', !canVoluntaryGuess);
       dom.btnEndRoundNow.classList.toggle('hidden', !sf.online.isHost);
       dom.btnTimerToggle.classList.toggle('hidden', !sf.online.isHost);
       renderPlayChat();
-    }
-
-    if (!isOnline) {
-      dom.btnOpenSpyGuess.classList.remove('hidden');
-      dom.btnEndRoundNow.classList.remove('hidden');
-      dom.btnTimerToggle.classList.remove('hidden');
     }
 
     setMyRoleContentVisible(false);
@@ -1133,8 +1174,21 @@
 
   function setMyRoleContentVisible(visible, overridePlayerId) {
     sf.myRoleRevealed = Boolean(visible);
+    if (dom.btnMyRolePeek) {
+      dom.btnMyRolePeek.textContent = sf.myRoleRevealed
+        ? '🙈 ซ่อนบทบาท'
+        : sf.round.variant === 'sound'
+          ? '🎧 เปิดดูการ์ดเพลง'
+          : '👁️ เปิดดูบทบาทของฉัน';
+    }
+    if (dom.btnPassRepeek) {
+      dom.btnPassRepeek.textContent = sf.myRoleRevealed ? '🙈 ซ่อนบทบาท' : '👁️ เปิดดูบทบาท';
+    }
+
     if (!visible) {
       if (sf.audioTarget === 'play') stopSfAudio();
+      dom.btnPlayAudio.onclick = null;
+      dom.btnPlayTitlePeek.onclick = null;
       dom.myRolePlaceholder.classList.remove('hidden');
       dom.myRoleContent.classList.add('hidden');
       return;
@@ -1167,11 +1221,14 @@
         toggleAudioForTarget('play', assignment.audio.previewUrl);
       };
       dom.btnPlayTitlePeek.onclick = function () {
-        SFX.playClick();
+        playSfx('playClick');
         sf.playTitleVisible = !sf.playTitleVisible;
         dom.playSongHint.classList.toggle('hidden', !sf.playTitleVisible);
         dom.btnPlayTitlePeek.textContent = sf.playTitleVisible ? '🙈 ซ่อนชื่อเรื่อง' : '👁️ ดูชื่อเรื่อง';
       };
+    } else {
+      dom.btnPlayAudio.onclick = null;
+      dom.btnPlayTitlePeek.onclick = null;
     }
 
     dom.myRolePlaceholder.classList.add('hidden');
@@ -1187,8 +1244,7 @@
 
   function startPlayTimerIfOwned() {
     clearRoundTimer();
-    const shouldTick = sf.mode === 'pass' || (sf.mode === 'online' && sf.online.isHost);
-    if (!shouldTick) return;
+    const isAuthority = sf.mode === 'pass' || (sf.mode === 'online' && sf.online.isHost);
 
     sf.round.syncTickCounter = 0;
     sf.round.timerId = global.setInterval(function () {
@@ -1197,12 +1253,12 @@
       updateTimerDisplay();
 
       if (sf.round.remainingSec > 0 && sf.round.remainingSec <= 10) {
-        SFX.playTick();
+        playSfx('playTick', true);
       }
 
       if (sf.mode === 'online' && sf.online.isHost) {
         sf.round.syncTickCounter += 1;
-        if (sf.round.syncTickCounter % 8 === 0 || sf.round.remainingSec <= 5) {
+        if (sf.round.syncTickCounter % 6 === 0 || sf.round.remainingSec <= 5) {
           Online.publish(
             {
               type: 'SF_TIMER_SYNC',
@@ -1214,9 +1270,9 @@
         }
       }
 
-      if (sf.round.remainingSec <= 0) {
+      if (isAuthority && sf.round.remainingSec <= 0) {
         clearRoundTimer();
-        SFX.playRoundOver();
+        playSfx('playReveal');
         if (sf.mode === 'pass') {
           openVoteScreen(true);
         } else if (sf.online.isHost) {
@@ -1228,6 +1284,7 @@
 
   // ==================== VOTING & SPY LAST-CHANCE GUESS ====================
   function openVoteScreen(isTimeout) {
+    clearRoundTimer();
     sf.round.status = 'vote';
     sf.round.isTimeoutVote = Boolean(isTimeout);
     sf.selectedSuspectId = '';
@@ -1296,7 +1353,7 @@
 
       card.addEventListener('click', function () {
         if (sf.mode === 'online' && sf.round.hasVotedLocal) return;
-        SFX.playClick();
+        playSfx('playClick');
         sf.selectedSuspectId = p.id;
         dom.btnConfirmVote.disabled = false;
         renderVoteSuspects();
@@ -1364,14 +1421,17 @@
   }
 
   function openSpyGuessScreen(guesserId, trigger) {
+    clearRoundTimer();
     sf.round.status = 'spy_guess';
-    sf.round.spyGuesserId = guesserId;
+    sf.round.spyGuesserId = guesserId || '';
     sf.round.spyGuessTrigger = trigger;
     sf.selectedGuessId = '';
 
-    const guesser = sf.players.find(function (p) {
-      return p.id === guesserId;
-    });
+    const guesser = guesserId
+      ? sf.players.find(function (p) {
+          return p.id === guesserId;
+        })
+      : null;
     const guesserName = guesser ? guesser.name : 'Spy';
 
     dom.votePanel.classList.add('hidden');
@@ -1380,10 +1440,15 @@
     const isOnline = sf.mode === 'online';
     const isMyTurnToGuess = !isOnline || sf.online.myId === guesserId;
 
-    dom.spyGuessTitle.textContent =
-      trigger === 'caught'
-        ? '🎯 ' + guesserName + ' โดนจับได้ว่าเป็น Spy — ขอใช้โอกาสสุดท้ายทายคำตอบ!'
-        : '🎯 ' + guesserName + ' เปิดเผยตัวเป็น Spy และขอทายคำตอบพลิกชนะ!';
+    if (trigger === 'caught') {
+      dom.spyGuessTitle.textContent =
+        '🎯 ' + guesserName + ' โดนจับได้ว่าเป็น Spy — ขอใช้โอกาสสุดท้ายทายคำตอบ!';
+    } else if (!guesserId) {
+      dom.spyGuessTitle.textContent = '🎯 Spy เปิดเผยตัวและขอทายคำตอบพลิกชนะ!';
+    } else {
+      dom.spyGuessTitle.textContent =
+        '🎯 ' + guesserName + ' เปิดเผยตัวเป็น Spy และขอทายคำตอบพลิกชนะ!';
+    }
 
     dom.spyGuessSubtitle.textContent = isMyTurnToGuess
       ? 'เลือก 1 คำตอบที่คิดว่าเป็นความจริงของชาวบ้าน — ถ้าถูก ทีม Spy ชนะทันที!'
@@ -1418,7 +1483,7 @@
 
       btn.addEventListener('click', function () {
         if (!canInteract) return;
-        SFX.playClick();
+        playSfx('playClick');
         sf.selectedGuessId = c.id;
         dom.btnConfirmSpyGuess.disabled = false;
         renderSpyGuessGrid(canInteract);
@@ -1529,8 +1594,9 @@
     sf.round.status = 'reveal';
     sf.round.revealData = reveal;
 
-    if (reveal.winnerTeam === 'civilian') SFX.playCorrect(2);
-    else if (reveal.winnerTeam === 'spy' || reveal.winnerTeam === 'jester') SFX.playRoundOver();
+    if (reveal.winnerTeam === 'civilian') playSfx('playCorrect', 2);
+    else if (reveal.winnerTeam === 'spy' || reveal.winnerTeam === 'jester') playSfx('playFanfare');
+    else playSfx('playReveal');
 
     dom.revealBanner.className = 'sf-reveal-banner';
     if (reveal.winnerTeam === 'civilian') {
@@ -1578,6 +1644,7 @@
       };
     } else {
       dom.revealAudioBox.classList.add('hidden');
+      dom.btnRevealAudioPlay.onclick = null;
     }
 
     dom.revealPlayersList.innerHTML = '';
@@ -1605,9 +1672,12 @@
 
     const isOnline = sf.mode === 'online';
     dom.btnPlayNextRound.classList.toggle('hidden', isOnline && !sf.online.isHost);
-    dom.btnPlayNextRound.textContent = isOnline ? 'กลับล็อบบี้เล่นรอบต่อไป ↻' : 'เล่นรอบต่อไปเลย! ↻';
-    dom.btnBackSetup.textContent = isOnline ? 'กลับห้องล็อบบี้' : 'ปรับกติกา / สมาชิก';
+    dom.btnPlayNextRound.textContent = isOnline ? 'เริ่มรอบต่อไปเลย! ↻' : 'เล่นรอบต่อไปเลย! ↻';
+    dom.btnBackSetup.textContent = isOnline ? 'กลับล็อบบี้ (ปรับกติกา)' : 'ปรับกติกา / สมาชิก';
     dom.btnBackSetup.classList.toggle('hidden', isOnline && !sf.online.isHost);
+    if (dom.revealGuestWait) {
+      dom.revealGuestWait.classList.toggle('hidden', !(isOnline && !sf.online.isHost));
+    }
 
     showSubview('reveal');
   }
@@ -1670,7 +1740,7 @@
       dom.passError.textContent = err && err.message ? err.message : 'เริ่มเกมไม่สำเร็จ กรุณาลองใหม่';
       dom.passError.classList.remove('hidden');
       showSubview('pass-setup');
-      SFX.playWrong();
+      playSfx('playWrong');
     }
   }
 
@@ -1778,25 +1848,84 @@
     Online.publish({ type: 'SF_CHAT', name: senderName, text: text }, 1);
   }
 
+  function countValidVotes() {
+    const validIds = new Set(
+      sf.players.map(function (p) {
+        return p.id;
+      })
+    );
+    let count = 0;
+    Object.keys(sf.round.votesByVoterId || {}).forEach(function (vid) {
+      if (validIds.has(vid)) count += 1;
+    });
+    return count;
+  }
+
+  function handleOnlinePlayerRemoved(removedPlayer) {
+    if (!removedPlayer) return;
+    if (sf.round.votesByVoterId && sf.round.votesByVoterId[removedPlayer.id]) {
+      delete sf.round.votesByVoterId[removedPlayer.id];
+    }
+    if (sf.round.status === 'vote') {
+      renderVoteSuspects();
+      if (sf.online.isHost && sf.players.length > 0 && countValidVotes() >= sf.players.length) {
+        hostFinalizeVote();
+      }
+    } else if (
+      sf.round.status === 'spy_guess' &&
+      sf.online.isHost &&
+      removedPlayer.id === sf.round.spyGuesserId
+    ) {
+      toast(removedPlayer.name + ' ออกจากห้องระหว่างทายคำตอบ');
+      resolveSpyGuess('');
+    }
+  }
+
+  function hostTriggerVoluntarySpyGuess(guesserId) {
+    if (!sf.online.connected || !sf.online.isHost || sf.round.status !== 'play') return false;
+    const assign = sf.round.assignmentsById[guesserId];
+    if (!assign || assign.roleType !== 'spy' || assign.isUndercover) return false;
+    clearRoundTimer();
+    sf.round.status = 'spy_guess';
+    sf.round.spyGuesserId = guesserId;
+    sf.round.spyGuessTrigger = 'voluntary';
+    const guesser = sf.players.find(function (p) {
+      return p.id === guesserId;
+    });
+    Online.publish(
+      {
+        type: 'SF_SPY_GUESS_PHASE',
+        spyGuesserId: guesserId,
+        spyGuesserName: guesser ? guesser.name : 'Spy',
+        trigger: 'voluntary'
+      },
+      1
+    );
+    openSpyGuessScreen(guesserId, 'voluntary');
+    return true;
+  }
+
   function startOnlineHostPrune() {
     stopOnlineHostPrune();
     if (!sf.online.isHost) return;
     sf.online.pruneTimerId = global.setInterval(function () {
       if (!sf.online.connected || !sf.online.isHost) return;
       const now = Date.now();
-      const before = sf.players.length;
       const kept = [];
+      const removed = [];
       sf.players.forEach(function (p) {
         if (p.id === sf.online.myId || now - (p.lastSeen || now) < 28000) {
           kept.push(p);
         } else {
+          removed.push(p);
           addOnlineChatMessage('ระบบ', '🚪 ' + p.name + ' ขาดการเชื่อมต่อออกจากห้อง', true);
         }
       });
-      if (kept.length !== before) {
+      if (removed.length > 0) {
         sf.players = kept;
         renderOnlinePlayers();
         broadcastRoomState();
+        removed.forEach(handleOnlinePlayerRemoved);
       }
     }, 6000);
   }
@@ -1868,33 +1997,14 @@
         sf.round.votesByVoterId[msg.senderId] = msg.targetId;
         Online.publish({ type: 'SF_VOTE_UPDATE', votesByVoterId: sf.round.votesByVoterId }, 1);
         renderVoteSuspects();
-        if (Object.keys(sf.round.votesByVoterId).length >= sf.players.length) {
+        if (countValidVotes() >= sf.players.length) {
           hostFinalizeVote();
         }
         return;
       }
 
       if (msg.type === 'SF_VOLUNTARY_SPY_GUESS') {
-        if (sf.round.status !== 'play') return;
-        const a = sf.round.assignmentsById[msg.senderId];
-        if (!a || a.roleType !== 'spy' || a.isUndercover) return;
-        clearRoundTimer();
-        sf.round.status = 'spy_guess';
-        sf.round.spyGuesserId = msg.senderId;
-        sf.round.spyGuessTrigger = 'voluntary';
-        const guesser = sf.players.find(function (p) {
-          return p.id === msg.senderId;
-        });
-        Online.publish(
-          {
-            type: 'SF_SPY_GUESS_PHASE',
-            spyGuesserId: msg.senderId,
-            spyGuesserName: guesser ? guesser.name : 'Spy',
-            trigger: 'voluntary'
-          },
-          1
-        );
-        openSpyGuessScreen(msg.senderId, 'voluntary');
+        hostTriggerVoluntarySpyGuess(msg.senderId);
         return;
       }
 
@@ -1999,11 +2109,13 @@
     }
 
     if (msg.type === 'SF_RETURN_LOBBY') {
+      sf.roundGenToken += 1;
       clearRoundTimer();
       stopSfAudio();
       sf.online.inMatch = false;
       sf.round.status = 'idle';
       if (Array.isArray(msg.players)) sf.players = msg.players;
+      if (msg.reason) toast(msg.reason);
       enterOnlineLobbyUi();
       return;
     }
@@ -2018,6 +2130,7 @@
         addOnlineChatMessage('ระบบ', '🚪 ' + left.name + ' ออกจากห้อง', true);
         renderOnlinePlayers();
         if (sf.online.isHost) broadcastRoomState();
+        handleOnlinePlayerRemoved(left);
       }
       return;
     }
@@ -2077,29 +2190,45 @@
       addOnlineChatMessage('ระบบ', '👑 สร้างห้อง Spyfall รหัส ' + info.roomCode + ' สำเร็จ! (รอ 3–10 คน)', true);
       startOnlineHostPrune();
       enterOnlineLobbyUi();
-      SFX.playCorrect(1);
+      playSfx('playCorrect', 1);
     } catch (err) {
       dom.onlineEntryError.textContent = err && err.message ? err.message : 'สร้างห้องไม่สำเร็จ';
       dom.onlineEntryError.classList.remove('hidden');
-      SFX.playWrong();
+      playSfx('playWrong');
     } finally {
       dom.btnOnlineCreate.disabled = false;
       dom.btnOnlineCreate.textContent = 'สร้างห้องออนไลน์!';
     }
   }
 
+  function extractRoomCode(raw) {
+    if (!Online) return '';
+    const text = String(raw || '').trim();
+    const hashMatch = text.match(/spyfall=([A-Za-z0-9]+)/i);
+    return Online.normalizeRoomCode(hashMatch ? hashMatch[1] : text);
+  }
+
   async function handleOnlineJoin() {
     if (!Online) return;
     dom.onlineEntryError.classList.add('hidden');
-    const code = Online.normalizeRoomCode(dom.inputOnlineCode.value);
+    const code = extractRoomCode(dom.inputOnlineCode.value);
     if (!code) {
       dom.onlineEntryError.textContent = 'รหัสห้องไม่ถูกต้อง (ต้องมี 6 ตัว ขึ้นต้นด้วย E หรือ H)';
       dom.onlineEntryError.classList.remove('hidden');
-      SFX.playWrong();
+      playSfx('playWrong');
       return;
     }
     dom.btnOnlineJoin.disabled = true;
     dom.btnOnlineJoin.textContent = 'กำลังเข้า...';
+    // Must mark connected BEFORE joinRoom so earlyQueue ROOM_STATE replay is never dropped
+    sf.mode = 'online';
+    sf.online.connected = true;
+    sf.online.isHost = false;
+    sf.online.myId = Online.getClientId();
+    sf.online.inMatch = false;
+    sf.online.chat = [];
+    sf.players = [];
+
     try {
       const name = getOnlineNameInput();
       const info = await Online.joinRoom(code, name, {
@@ -2107,21 +2236,17 @@
         onMessage: handleOnlineMessage,
         onStatus: handleOnlineStatus
       });
-      sf.mode = 'online';
-      sf.online.connected = true;
-      sf.online.isHost = false;
       sf.online.roomCode = info.roomCode;
       sf.online.brokerName = info.brokerName;
       sf.online.myId = info.clientId;
-      sf.online.inMatch = false;
-      sf.online.chat = [];
       addOnlineChatMessage('ระบบ', '✨ เข้าห้อง Spyfall ' + info.roomCode + ' แล้ว!', true);
       enterOnlineLobbyUi();
-      SFX.playCorrect(1);
+      playSfx('playCorrect', 1);
     } catch (err) {
+      sf.online.connected = false;
       dom.onlineEntryError.textContent = err && err.message ? err.message : 'ไม่พบห้อง Spyfall นี้';
       dom.onlineEntryError.classList.remove('hidden');
-      SFX.playWrong();
+      playSfx('playWrong');
     } finally {
       dom.btnOnlineJoin.disabled = false;
       dom.btnOnlineJoin.textContent = 'เข้าห้อง';
@@ -2150,10 +2275,10 @@
     if (!sf.online.connected || !sf.online.isHost) return;
     if (sf.players.length < 3) {
       toast('ต้องมีผู้เล่นในห้องอย่างน้อย 3 คนจึงจะเริ่มเล่น Spyfall ได้!');
-      SFX.playWrong();
+      playSfx('playWrong');
       return;
     }
-    SFX.playClick();
+    playSfx('playClick');
     sf.online.inMatch = true;
     const genToken = ++sf.roundGenToken;
     const settingsCopy = Object.assign({}, sf.settings);
@@ -2201,8 +2326,10 @@
       enterPlayView(false);
     } catch (err) {
       sf.online.inMatch = false;
-      toast(err && err.message ? err.message : 'เริ่มรอบไม่สำเร็จ');
-      SFX.playWrong();
+      const errMsg = err && err.message ? err.message : 'เริ่มรอบไม่สำเร็จ';
+      toast(errMsg);
+      playSfx('playWrong');
+      Online.publish({ type: 'SF_RETURN_LOBBY', players: sf.players, reason: errMsg }, 1);
       enterOnlineLobbyUi();
     }
   }
@@ -2324,12 +2451,31 @@
   // ==================== EVENT WIRING ====================
   function bindHoldEvents(targetEl, onStartHold, onEndHold) {
     if (!targetEl) return;
+    targetEl.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+    });
     targetEl.addEventListener('pointerdown', function (e) {
       if (e.target.closest('button') && targetEl === dom.dealCard) return;
+      if (e.pointerId !== undefined && typeof targetEl.setPointerCapture === 'function') {
+        try {
+          targetEl.setPointerCapture(e.pointerId);
+        } catch (_err) {
+          // ignore pointer capture issues
+        }
+      }
       onStartHold();
     });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (evName) {
-      targetEl.addEventListener(evName, function () {
+    ['pointerup', 'pointercancel'].forEach(function (evName) {
+      targetEl.addEventListener(evName, function (e) {
+        if (e.pointerId !== undefined && typeof targetEl.releasePointerCapture === 'function') {
+          try {
+            if (targetEl.hasPointerCapture && targetEl.hasPointerCapture(e.pointerId)) {
+              targetEl.releasePointerCapture(e.pointerId);
+            }
+          } catch (_err) {
+            // ignore
+          }
+        }
         onEndHold();
       });
     });
@@ -2345,18 +2491,18 @@
 
     if (dom.btnModeSpyfall) {
       dom.btnModeSpyfall.addEventListener('click', function () {
-        SFX.playClick();
+        playSfx('playClick');
         openHub();
       });
     }
 
     dom.btnExitLobby.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       exitToSongQuizLobby();
     });
 
     dom.btnOpenPass.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       sf.mode = 'pass';
       syncSettingsVisibility(false);
       renderPassPlayerInputs();
@@ -2364,7 +2510,7 @@
     });
 
     dom.btnOpenOnline.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       sf.mode = 'online';
       dom.inputOnlineName.value = readStorage(STORAGE_KEYS.PLAYER_NAME, '');
       dom.onlineEntryError.classList.add('hidden');
@@ -2373,7 +2519,7 @@
 
     // Pass Setup Controls
     dom.btnPassBack.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       showSubview('hub');
     });
     bindPillGroup(dom.passVariantGroup, function (v) {
@@ -2395,17 +2541,18 @@
     bindPillGroup(dom.passCountGroup, function (v) {
       sf.settings.playerCount = Number(v);
       renderPassPlayerInputs();
+      syncSettingsVisibility(false);
     });
     dom.passUndercover.addEventListener('change', function (e) {
-      SFX.playClick();
+      playSfx('playClick');
       sf.settings.undercover = Boolean(e.target.checked);
     });
     dom.passJester.addEventListener('change', function (e) {
-      SFX.playClick();
+      playSfx('playClick');
       sf.settings.jester = Boolean(e.target.checked);
     });
     dom.btnPassStart.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       sf.round.roundNo = 0;
       startPassAndPlayRound(false);
     });
@@ -2414,21 +2561,29 @@
     bindHoldEvents(
       dom.dealCard,
       function () {
+        if (sf.round.variant === 'sound') return;
         sf.deal.holding = true;
         updateDealCardVisibility();
       },
       function () {
+        if (sf.round.variant === 'sound') return;
         sf.deal.holding = false;
         updateDealCardVisibility();
       }
     );
+    dom.dealCard.addEventListener('click', function (e) {
+      if (sf.round.variant !== 'sound' || e.target.closest('button')) return;
+      playSfx('playClick');
+      sf.deal.toggleOpen = !sf.deal.toggleOpen;
+      updateDealCardVisibility();
+    });
     dom.btnDealToggle.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       sf.deal.toggleOpen = !sf.deal.toggleOpen;
       updateDealCardVisibility();
     });
     dom.btnDealNext.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       stopSfAudio();
       if (sf.deal.index < sf.players.length - 1) {
         sf.deal.index += 1;
@@ -2438,7 +2593,7 @@
       }
     });
     dom.btnDealCancel.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       stopSfAudio();
       sf.round.status = 'idle';
       showSubview('pass-setup');
@@ -2446,7 +2601,7 @@
 
     // Online Entry & Lobby
     dom.btnOnlineEntryBack.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       showSubview('hub');
     });
     dom.btnOnlineCreate.addEventListener('click', handleOnlineCreate);
@@ -2458,7 +2613,7 @@
       }
     });
     dom.btnOnlineLeave.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       leaveOnlineRoom('hub');
     });
     dom.btnOnlineCopyCode.addEventListener('click', function () {
@@ -2505,13 +2660,13 @@
     });
     dom.onlineUndercover.addEventListener('change', function (e) {
       if (!sf.online.isHost) return;
-      SFX.playClick();
+      playSfx('playClick');
       sf.settings.undercover = Boolean(e.target.checked);
       broadcastRoomState();
     });
     dom.onlineJester.addEventListener('change', function (e) {
       if (!sf.online.isHost) return;
-      SFX.playClick();
+      playSfx('playClick');
       sf.settings.jester = Boolean(e.target.checked);
       broadcastRoomState();
     });
@@ -2519,7 +2674,7 @@
     dom.onlineLobbyEmojiBar.addEventListener('click', function (e) {
       const btn = e.target.closest('.emoji-btn');
       if (!btn) return;
-      SFX.playClick();
+      playSfx('playClick');
       sendChatMessage(btn.dataset.emoji);
     });
     dom.btnOnlineLobbyChatSend.addEventListener('click', function () {
@@ -2537,55 +2692,27 @@
 
     // Loading Cancel
     dom.btnLoadingCancel.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       sf.roundGenToken += 1;
       if (sf.mode === 'online') {
+        if (!sf.online.isHost) return;
         sf.online.inMatch = false;
+        Online.publish({ type: 'SF_RETURN_LOBBY', players: sf.players, reason: 'หัวหน้าห้องยกเลิกการโหลดเพลง' }, 1);
         enterOnlineLobbyUi();
       } else {
         showSubview('pass-setup');
       }
     });
 
-    // Active Play Controls
-    bindHoldEvents(
-      dom.btnMyRolePeek,
-      function () {
-        if (sf.round.variant !== 'sound') {
-          setMyRoleContentVisible(true, sf.online.myId);
-        }
-      },
-      function () {
-        if (sf.round.variant !== 'sound') {
-          setMyRoleContentVisible(false);
-        }
-      }
-    );
+    // Active Play Controls (Tap-to-Toggle so mobile/desktop both work reliably)
     dom.btnMyRolePeek.addEventListener('click', function () {
-      if (sf.round.variant === 'sound') {
-        SFX.playClick();
-        setMyRoleContentVisible(!sf.myRoleRevealed, sf.online.myId);
-      }
+      playSfx('playClick');
+      setMyRoleContentVisible(!sf.myRoleRevealed, sf.online.myId);
     });
 
-    bindHoldEvents(
-      dom.btnPassRepeek,
-      function () {
-        if (sf.round.variant !== 'sound') {
-          setMyRoleContentVisible(true, dom.repeekSelect.value);
-        }
-      },
-      function () {
-        if (sf.round.variant !== 'sound') {
-          setMyRoleContentVisible(false);
-        }
-      }
-    );
     dom.btnPassRepeek.addEventListener('click', function () {
-      if (sf.round.variant === 'sound') {
-        SFX.playClick();
-        setMyRoleContentVisible(!sf.myRoleRevealed, dom.repeekSelect.value);
-      }
+      playSfx('playClick');
+      setMyRoleContentVisible(!sf.myRoleRevealed, dom.repeekSelect.value);
     });
     dom.repeekSelect.addEventListener('change', function () {
       setMyRoleContentVisible(false);
@@ -2593,7 +2720,7 @@
 
     dom.btnTimerToggle.addEventListener('click', function () {
       if (sf.mode === 'online' && !sf.online.isHost) return;
-      SFX.playClick();
+      playSfx('playClick');
       sf.round.timerPaused = !sf.round.timerPaused;
       updateTimerDisplay();
       if (sf.mode === 'online' && sf.online.isHost) {
@@ -2609,19 +2736,19 @@
     });
 
     dom.btnNextPrompt.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       sf.round.promptIdx += 1;
       renderCurrentPrompt();
     });
 
     dom.btnSharePrompt.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       const card = sf.round.promptDeck[sf.round.promptIdx % sf.round.promptDeck.length];
       if (card) sendChatMessage('🃏 คำถามชวนคุย: ' + card.text);
     });
 
     dom.btnScratchpadReset.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       sf.round.eliminatedSet.clear();
       renderScratchpad();
     });
@@ -2629,7 +2756,7 @@
     dom.playEmojiBar.addEventListener('click', function (e) {
       const btn = e.target.closest('.emoji-btn');
       if (!btn) return;
-      SFX.playClick();
+      playSfx('playClick');
       sendChatMessage(btn.dataset.emoji);
     });
     dom.btnPlayChatSend.addEventListener('click', function () {
@@ -2645,7 +2772,7 @@
     });
 
     dom.btnStartVote.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       if (sf.mode === 'pass') {
         openVoteScreen(false);
       } else if (sf.online.isHost) {
@@ -2657,13 +2784,15 @@
     });
 
     dom.btnOpenSpyGuess.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
+      if (sf.round.settings && sf.round.settings.undercover) return;
+      if (!global.confirm('Spy ตัวจริงกำลังจะแสดงตัวและขอทายคำตอบพลิกชนะใช่ไหม? (ถ้าทายผิดชาวบ้านชนะทันที!)')) {
+        return;
+      }
       if (sf.mode === 'pass') {
-        const spyPlayer = sf.players.find(function (p) {
-          const a = sf.round.assignmentsById[p.id];
-          return a && a.roleType === 'spy';
-        });
-        openSpyGuessScreen(spyPlayer ? spyPlayer.id : sf.players[0].id, 'voluntary');
+        openSpyGuessScreen('', 'voluntary');
+      } else if (sf.online.isHost) {
+        hostTriggerVoluntarySpyGuess(sf.online.myId);
       } else {
         Online.publish({ type: 'SF_VOLUNTARY_SPY_GUESS' }, 1);
       }
@@ -2678,7 +2807,7 @@
     // Vote & Spy Guess Controls
     dom.btnConfirmVote.addEventListener('click', function () {
       if (!sf.selectedSuspectId) return;
-      SFX.playClick();
+      playSfx('playClick');
       if (sf.mode === 'pass') {
         resolveVotedOutPlayer(sf.selectedSuspectId);
       } else if (!sf.round.hasVotedLocal) {
@@ -2688,7 +2817,7 @@
           sf.round.votesByVoterId[sf.online.myId] = sf.selectedSuspectId;
           Online.publish({ type: 'SF_VOTE_UPDATE', votesByVoterId: sf.round.votesByVoterId }, 1);
           renderVoteSuspects();
-          if (Object.keys(sf.round.votesByVoterId).length >= sf.players.length) {
+          if (countValidVotes() >= sf.players.length) {
             hostFinalizeVote();
           }
         } else {
@@ -2700,12 +2829,12 @@
     });
 
     dom.btnHostFinalizeVote.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       hostFinalizeVote();
     });
 
     dom.btnCancelVote.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       if (sf.mode === 'pass') {
         enterPlayView(true);
       } else if (sf.online.isHost) {
@@ -2716,10 +2845,8 @@
 
     dom.btnConfirmSpyGuess.addEventListener('click', function () {
       if (!sf.selectedGuessId) return;
-      SFX.playClick();
-      if (sf.mode === 'pass') {
-        resolveSpyGuess(sf.selectedGuessId);
-      } else if (sf.online.isHost) {
+      playSfx('playClick');
+      if (sf.mode === 'pass' || sf.online.isHost) {
         resolveSpyGuess(sf.selectedGuessId);
       } else {
         Online.publish({ type: 'SF_SPY_GUESS_SUBMIT', guessId: sf.selectedGuessId }, 1);
@@ -2728,7 +2855,7 @@
     });
 
     dom.btnSkipSpyGuess.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       if (sf.mode === 'pass' || sf.online.isHost) {
         resolveSpyGuess('');
       } else {
@@ -2738,19 +2865,23 @@
 
     // Reveal Actions
     dom.btnPlayNextRound.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       if (sf.mode === 'online') {
         if (!sf.online.isHost) return;
-        Online.publish({ type: 'SF_RETURN_LOBBY', players: sf.players }, 1);
-        broadcastRoomState();
-        enterOnlineLobbyUi();
+        if (sf.players.length >= 3) {
+          hostStartOnlineRound();
+        } else {
+          Online.publish({ type: 'SF_RETURN_LOBBY', players: sf.players, reason: 'ผู้เล่นไม่ครบ 3 คน กรุณารอเพื่อนก่อนนะ' }, 1);
+          broadcastRoomState();
+          enterOnlineLobbyUi();
+        }
       } else {
         startPassAndPlayRound(true);
       }
     });
 
     dom.btnBackSetup.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       if (sf.mode === 'online') {
         if (!sf.online.isHost) return;
         Online.publish({ type: 'SF_RETURN_LOBBY', players: sf.players }, 1);
@@ -2763,7 +2894,7 @@
     });
 
     dom.btnRevealHome.addEventListener('click', function () {
-      SFX.playClick();
+      playSfx('playClick');
       exitToSongQuizLobby();
     });
 
