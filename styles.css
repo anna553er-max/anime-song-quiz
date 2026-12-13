@@ -2151,58 +2151,9 @@ body.fever-mode::after {
   animation: fadeSlideIn 0.2s ease;
 }
 
-/* ==================== EXTRA GAME MODES & ANIME SPYFALL ==================== */
+/* ==================== ANIME SPYFALL MODE ==================== */
 .spyfall-banner-section {
   width: 100%;
-}
-
-.extra-modes-grid {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.mode-card-vtuber {
-  width: 100%;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  border-color: rgba(56, 242, 255, 0.45);
-  background: linear-gradient(135deg, rgba(16, 40, 68, 0.9), rgba(22, 24, 58, 0.9));
-}
-
-.mode-card-vtuber:hover {
-  border-color: rgba(56, 242, 255, 0.85);
-  box-shadow: 0 20px 48px rgba(14, 165, 233, 0.32);
-}
-
-.mode-card-vtuber .mode-info,
-.extra-modes-grid .mode-card-spyfall .mode-info {
-  flex: 1;
-}
-
-.mode-card-vtuber .mode-arrow,
-.extra-modes-grid .mode-card-spyfall .mode-arrow {
-  margin-top: auto;
-  white-space: nowrap;
-}
-
-.mode-icon-vtuber {
-  flex-shrink: 0;
-  background: linear-gradient(135deg, rgba(56, 242, 255, 0.28), rgba(168, 85, 247, 0.28));
-  border: 1px solid rgba(56, 242, 255, 0.5);
-}
-
-.mode-pill-vtuber {
-  background: rgba(56, 242, 255, 0.16);
-  border: 1px solid rgba(56, 242, 255, 0.42);
-  color: #bdf8ff;
-}
-
-.mode-arrow-vtuber {
-  color: var(--cyan);
 }
 
 .mode-card-spyfall {
@@ -2213,13 +2164,6 @@ body.fever-mode::after {
   gap: 18px;
   border-color: rgba(168, 85, 247, 0.48);
   background: linear-gradient(135deg, rgba(46, 20, 74, 0.88), rgba(22, 24, 52, 0.88));
-}
-
-.extra-modes-grid .mode-card-spyfall {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
 }
 
 .mode-card-spyfall:hover {
@@ -3318,164 +3262,9 @@ body.fever-mode::after {
   -webkit-user-select: none;
 }
 
-/* ==================== THAI VTUBER SONG QUIZ MODE ==================== */
-.timer-fill.is-danger {
-  background: linear-gradient(90deg, var(--gold), var(--red));
-}
-
-.vt-subview {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.vt-hero-card {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.vt-agency-showcase {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
-
-.vt-agency-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: rgba(14, 18, 38, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  font-size: 0.85rem;
-}
-
-.vt-agency-badge strong {
-  color: var(--text-main);
-}
-
-.vt-agency-badge small {
-  color: var(--text-muted);
-}
-
-.vt-hub-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.vt-mode-tile {
-  border: 1px solid rgba(56, 242, 255, 0.28);
-  background: rgba(15, 21, 44, 0.86);
-  color: var(--text-main);
-  padding: 18px 16px;
-  text-align: left;
-  font-family: inherit;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.vt-mode-tile:hover {
-  transform: translateY(-2px);
-  border-color: rgba(56, 242, 255, 0.78);
-  box-shadow: 0 12px 28px rgba(14, 165, 233, 0.25);
-}
-
-.vt-tile-icon {
-  font-size: 1.7rem;
-  line-height: 1;
-}
-
-.vt-mode-tile strong {
-  font-family: 'Kanit', sans-serif;
-  font-size: 1.08rem;
-}
-
-.vt-mode-tile small {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  line-height: 1.45;
-}
-
-.vt-quick-join-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background: rgba(12, 16, 36, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.vt-quick-join-row {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.vt-quick-join-row input {
-  flex: 1;
-  min-width: 0;
-}
-
-.vt-question-prompt {
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: #dffbff;
-}
-
-.vt-audio-ctrl-btns {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.vt-choice-cover {
-  width: 88px;
-  height: 88px;
-}
-
-.vt-reveal-cover {
-  width: 120px;
-  height: 120px;
-  border-radius: 14px;
-  object-fit: cover;
-  flex-shrink: 0;
-  border: 1px solid rgba(56, 242, 255, 0.42);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-}
-
-.vt-agency-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  background: rgba(56, 242, 255, 0.16);
-  border: 1px solid rgba(56, 242, 255, 0.36);
-  color: #bdf8ff;
-}
-
-.results-section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 768px) {
-  .mode-grid,
-  .extra-modes-grid,
-  .vt-hub-grid {
+  .mode-grid {
     grid-template-columns: 1fr;
   }
 
@@ -3530,11 +3319,6 @@ body.fever-mode::after {
   .sf-play-layout:has(.sf-chat-col:not(.hidden)) {
     grid-template-columns: 1fr;
   }
-
-  .vt-quick-join-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
 }
 
 @media (max-width: 480px) {
@@ -3551,18 +3335,8 @@ body.fever-mode::after {
     height: 118px;
   }
 
-  .vt-choice-cover {
-    width: 70px;
-    height: 70px;
-  }
-
   .reveal-poster {
     width: 86px;
     height: 122px;
-  }
-
-  .vt-reveal-cover {
-    width: 88px;
-    height: 88px;
   }
 }
