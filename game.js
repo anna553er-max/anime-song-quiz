@@ -355,6 +355,10 @@
     if (spyfallEl) {
       spyfallEl.classList.toggle('active', name === 'spyfall');
     }
+    const vtuberEl = doc.getElementById('screen-vtuber');
+    if (vtuberEl) {
+      vtuberEl.classList.toggle('active', name === 'vtuber');
+    }
     updateFeverGlow();
   }
 
@@ -3190,6 +3194,12 @@
   }
 
   function returnToLobby() {
+    if (AniQuiz.VTuber && typeof AniQuiz.VTuber.isActive === 'function' && AniQuiz.VTuber.isActive()) {
+      if (typeof AniQuiz.VTuber.handleHomeClick === 'function') {
+        AniQuiz.VTuber.handleHomeClick();
+        return;
+      }
+    }
     if (AniQuiz.Spyfall && typeof AniQuiz.Spyfall.isActive === 'function' && AniQuiz.Spyfall.isActive()) {
       if (typeof AniQuiz.Spyfall.handleHomeClick === 'function') {
         AniQuiz.Spyfall.handleHomeClick();
@@ -3266,6 +3276,9 @@
       writeStorage(STORAGE_KEYS.VOLUME, v);
       if (AniQuiz.Spyfall && typeof AniQuiz.Spyfall.setVolume === 'function') {
         AniQuiz.Spyfall.setVolume(state.volume);
+      }
+      if (AniQuiz.VTuber && typeof AniQuiz.VTuber.setVolume === 'function') {
+        AniQuiz.VTuber.setVolume(state.volume);
       }
     });
 

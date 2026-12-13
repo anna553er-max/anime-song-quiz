@@ -789,30 +789,40 @@
   }
 
   async function queryProvider(provider, songMeta, queryOverride) {
+    if (provider === 'itunes-lookup-th' || provider === 'itunes-lookup') {
+      const trackId = String(queryOverride || (songMeta && songMeta.itunesTrackId) || '').trim();
+      if (!trackId) return [];
+      const isThLookup = provider === 'itunes-lookup-th';
+      const url =
+        'https://itunes.apple.com/lookup?id=' +
+        encodeURIComponent(trackId) +
+        (isThLookup ? '&country=TH' : '');
+      const data = await enqueueRequest(function () {
+        return jsonpRequest(url, 'callback', 8500);
+      });
+      return normalizeItunesItems(data && data.results, isThLookup ? 'iTunes TH' : 'iTunes Global');
+    }
+
     const rawTerm = queryOverride || songMeta.searchQuery || (songMeta.artist + ' ' + songMeta.songTitle);
     const q = encodeURIComponent(String(rawTerm || '').trim());
     if (!q) return [];
 
-    if (provider === 'itunes-jp') {
+    const itunesCountries = {
+      'itunes-jp': { code: 'JP', label: 'iTunes JP' },
+      'itunes-us': { code: 'US', label: 'iTunes US' },
+      'itunes-th': { code: 'TH', label: 'iTunes TH' }
+    };
+    if (itunesCountries[provider]) {
+      const cfg = itunesCountries[provider];
       const url =
         'https://itunes.apple.com/search?term=' +
         q +
-        '&media=music&entity=song&limit=15&country=JP';
+        '&media=music&entity=song&limit=15&country=' +
+        cfg.code;
       const data = await enqueueRequest(function () {
         return jsonpRequest(url, 'callback', 8500);
       });
-      return normalizeItunesItems(data && data.results, 'iTunes JP');
-    }
-
-    if (provider === 'itunes-us') {
-      const url =
-        'https://itunes.apple.com/search?term=' +
-        q +
-        '&media=music&entity=song&limit=15&country=US';
-      const data = await enqueueRequest(function () {
-        return jsonpRequest(url, 'callback', 8500);
-      });
-      return normalizeItunesItems(data && data.results, 'iTunes US');
+      return normalizeItunesItems(data && data.results, cfg.label);
     }
 
     if (provider === 'deezer') {
@@ -845,6 +855,14 @@
     const artistEn = String(songMeta.artist || '').trim();
     const artistJp = getPrimaryJapaneseArtist(songMeta);
     const defaultQuery = String(songMeta.searchQuery || (artistEn + ' ' + titleEn)).trim();
+    const isThaiCatalog = String(songMeta.itunesCountry || '').toLowerCase() === 'th';
+
+    if (isThaiCatalog) {
+      addStep('itunes-th', defaultQuery);
+      if (artistEn && titleEn) {
+        addStep('itunes-th', artistEn + ' ' + titleEn);
+      }
+    }
 
     if (titleJp) {
       addStep('itunes-jp', titleJp + ' ' + (artistJp || artistEn));
@@ -857,6 +875,9 @@
     }
 
     addStep('itunes-us', defaultQuery);
+    if (isThaiCatalog && titleEn) {
+      addStep('itunes-th', titleEn);
+    }
     addStep('deezer', defaultQuery);
 
     return plan;
@@ -876,10 +897,34 @@
     }
 
     const promise = (async function () {
+      let lastErr = null;
+
+      if (songMeta.itunesTrackId) {
+        const isThai = String(songMeta.itunesCountry || '').toLowerCase() === 'th';
+        const lookupProviders = isThai
+          ? ['itunes-lookup-th', 'itunes-lookup']
+          : ['itunes-lookup', 'itunes-lookup-th'];
+        for (let k = 0; k < lookupProviders.length; k++) {
+          try {
+            const exactMatches = await queryProvider(
+              lookupProviders[k],
+              songMeta,
+              String(songMeta.itunesTrackId)
+            );
+            if (exactMatches.length > 0 && exactMatches[0].previewUrl) {
+              cache.set(songMeta.id, exactMatches[0]);
+              lastWorkingProvider = exactMatches[0].source;
+              return exactMatches[0];
+            }
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+      }
+
       const plan = buildSearchPlan(songMeta);
       let fallbackBest = null;
       let fallbackBestScore = -Infinity;
-      let lastErr = null;
 
       for (let i = 0; i < plan.length; i++) {
         const step = plan[i];
